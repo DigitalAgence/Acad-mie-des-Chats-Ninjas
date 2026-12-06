@@ -1,0 +1,218 @@
+:root {
+  --bg-dojo: #1a1625;
+  --card-bg: #252036;
+  --accent-imp: #38bdf8;
+  --accent-ps: #fb7185;
+  --gold: #fbbf24;
+}
+
+body {
+  font-family: "Nunito", sans-serif;
+  background: radial-gradient(circle at top, #2d2445 0%, #14111d 100%);
+  color: #f8fafc;
+  min-height: 100vh;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+h1,
+h2,
+h3,
+.font-arcade {
+  font-family: "Fredoka", sans-serif;
+}
+
+/* Animations du Chat Ninja */
+@keyframes idleBounce {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(-6px) scaleY(1.03);
+  }
+}
+
+@keyframes ninjaJump {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  45% {
+    transform: translateY(-95px) rotate(-180deg) scale(1.1);
+  }
+  80% {
+    transform: translateY(-20px) rotate(-360deg);
+  }
+  100% {
+    transform: translateY(0) rotate(-360deg);
+  }
+}
+
+@keyframes ninjaDash {
+  0% {
+    transform: translateX(0) skewX(0deg);
+  }
+  30% {
+    transform: translateX(45px) skewX(-18deg) scale(1.08);
+  }
+  70% {
+    transform: translateX(-15px) skewX(8deg);
+  }
+  100% {
+    transform: translateX(0) skewX(0deg);
+  }
+}
+
+@keyframes ninjaStumble {
+  0% {
+    transform: rotate(0deg) translateX(0);
+  }
+  25% {
+    transform: rotate(-28deg) translateX(-18px);
+  }
+  50% {
+    transform: rotate(15deg) translateX(10px);
+  }
+  75% {
+    transform: rotate(-10deg);
+  }
+  100% {
+    transform: rotate(0deg) translateX(0);
+  }
+}
+
+@keyframes ninjaMeditate {
+  0%,
+  100% {
+    transform: translateY(-8px);
+  }
+  50% {
+    transform: translateY(-18px);
+  }
+}
+
+@keyframes runCycle {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(4deg);
+  }
+}
+
+@keyframes slashEffect {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-30deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5) rotate(15deg);
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+
+.cat-idle {
+  animation: idleBounce 1.8s ease-in-out infinite;
+}
+.cat-jump {
+  animation: ninjaJump 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cat-dash {
+  animation: ninjaDash 0.6s ease-out;
+}
+.cat-stumble {
+  animation: ninjaStumble 0.65s ease-in-out;
+}
+.cat-meditate {
+  animation: ninjaMeditate 2.5s ease-in-out infinite;
+}
+.cat-run {
+  animation: runCycle 0.35s ease-in-out infinite;
+}
+.animate-shake {
+  animation: shake 0.4s ease-in-out;
+}
+.slash-anim {
+  animation: slashEffect 0.5s ease-out forwards;
+}
+
+/* Boutons style arcade */
+.btn-arcade {
+  transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.4);
+}
+.btn-arcade:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+.btn-arcade:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+.btn-imp {
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  box-shadow: 0 5px 0 #0369a1;
+}
+.btn-ps {
+  background: linear-gradient(135deg, #e11d48, #fb7185);
+  box-shadow: 0 5px 0 #9f1239;
+}
+.btn-gold {
+  background: linear-gradient(135deg, #d97706, #fbbf24);
+  box-shadow: 0 5px 0 #92400e;
+  color: #1e1b4b;
+}
+
+/* Piste d'entraînement défilante */
+@keyframes trackScroll {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: -80px 0;
+  }
+}
+.dojo-floor {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #3b2f54 0px,
+    #3b2f54 38px,
+    #2b2140 38px,
+    #2b2140 40px
+  );
+  animation: trackScroll 0.8s linear infinite;
+}
+.dojo-floor-paused {
+  animation-play-state: paused;
+}
+
+/* Confettis */
+.confetti {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  z-index: 100;
+  border-radius: 2px;
+}

@@ -1,1458 +1,987 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>L'Académie des Chats Ninjas : Imparfait vs Passé simple</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-dojo: #1a1625;
-      --card-bg: #252036;
-      --accent-imp: #38bdf8;
-      --accent-ps: #fb7185;
-      --gold: #fbbf24;
-    }
-
-    body {
-      font-family: 'Nunito', sans-serif;
-      background: radial-gradient(circle at top, #2d2445 0%, #14111d 100%);
-      color: #f8fafc;
-      min-height: 100vh;
-      overflow-x: hidden;
-      user-select: none;
-    }
-
-    h1, h2, h3, .font-arcade {
-      font-family: 'Fredoka', sans-serif;
-    }
-
-    /* Animations du Chat Ninja */
-    @keyframes idleBounce {
-      0%, 100% { transform: translateY(0) scaleY(1); }
-      50% { transform: translateY(-6px) scaleY(1.03); }
-    }
-
-    @keyframes ninjaJump {
-      0% { transform: translateY(0) rotate(0deg); }
-      45% { transform: translateY(-95px) rotate(-180deg) scale(1.1); }
-      80% { transform: translateY(-20px) rotate(-360deg); }
-      100% { transform: translateY(0) rotate(-360deg); }
-    }
-
-    @keyframes ninjaDash {
-      0% { transform: translateX(0) skewX(0deg); }
-      30% { transform: translateX(45px) skewX(-18deg) scale(1.08); }
-      70% { transform: translateX(-15px) skewX(8deg); }
-      100% { transform: translateX(0) skewX(0deg); }
-    }
-
-    @keyframes ninjaStumble {
-      0% { transform: rotate(0deg) translateX(0); }
-      25% { transform: rotate(-28deg) translateX(-18px); }
-      50% { transform: rotate(15deg) translateX(10px); }
-      75% { transform: rotate(-10deg); }
-      100% { transform: rotate(0deg) translateX(0); }
-    }
-
-    @keyframes ninjaMeditate {
-      0%, 100% { transform: translateY(-8px); }
-      50% { transform: translateY(-18px); }
-    }
-
-    @keyframes runCycle {
-      0%, 100% { transform: translateY(0) rotate(-4deg); }
-      50% { transform: translateY(-10px) rotate(4deg); }
-    }
-
-    @keyframes slashEffect {
-      0% { opacity: 0; transform: scale(0.3) rotate(-30deg); }
-      50% { opacity: 1; transform: scale(1.2) rotate(0deg); }
-      100% { opacity: 0; transform: scale(1.5) rotate(15deg); }
-    }
-
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-8px); }
-      40%, 80% { transform: translateX(8px); }
-    }
-
-    .cat-idle { animation: idleBounce 1.8s ease-in-out infinite; }
-    .cat-jump { animation: ninjaJump 0.75s cubic-bezier(0.22, 1, 0.36, 1); }
-    .cat-dash { animation: ninjaDash 0.6s ease-out; }
-    .cat-stumble { animation: ninjaStumble 0.65s ease-in-out; }
-    .cat-meditate { animation: ninjaMeditate 2.5s ease-in-out infinite; }
-    .cat-run { animation: runCycle 0.35s ease-in-out infinite; }
-    .animate-shake { animation: shake 0.4s ease-in-out; }
-    .slash-anim { animation: slashEffect 0.5s ease-out forwards; }
-
-    /* Boutons style arcade */
-    .btn-arcade {
-      transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
-      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.4);
-    }
-    .btn-arcade:hover:not(:disabled) {
-      transform: translateY(-2px);
-      filter: brightness(1.08);
-    }
-    .btn-arcade:active:not(:disabled) {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
-    }
-
-    .btn-imp {
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      box-shadow: 0 5px 0 #0369a1;
-    }
-    .btn-ps {
-      background: linear-gradient(135deg, #e11d48, #fb7185);
-      box-shadow: 0 5px 0 #9f1239;
-    }
-    .btn-gold {
-      background: linear-gradient(135deg, #d97706, #fbbf24);
-      box-shadow: 0 5px 0 #92400e;
-      color: #1e1b4b;
-    }
-
-    /* Piste d'entraînement défilante */
-    @keyframes trackScroll {
-      0% { background-position: 0 0; }
-      100% { background-position: -80px 0; }
-    }
-    .dojo-floor {
-      background-image: repeating-linear-gradient(
-        90deg,
-        #3b2f54 0px,
-        #3b2f54 38px,
-        #2b2140 38px,
-        #2b2140 40px
-      );
-      animation: trackScroll 0.8s linear infinite;
-    }
-    .dojo-floor-paused {
-      animation-play-state: paused;
-    }
-
-    /* Confettis */
-    .confetti {
-      position: fixed;
-      width: 10px;
-      height: 10px;
-      pointer-events: none;
-      z-index: 100;
-      border-radius: 2px;
-    }
-  </style>
-</head>
-<body class="flex flex-col items-center justify-between p-3 sm:p-5">
-
-  <!-- BARRE SUPÉRIEURE (HUD) -->
-  <header class="w-full max-w-4xl bg-slate-900/80 backdrop-blur-md border border-purple-500/30 rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2 shadow-xl z-20">
-    <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()" title="Retour à l'accueil">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-md">
-        🐱
-      </div>
-      <div>
-        <h1 class="text-base sm:text-lg font-bold text-amber-300 leading-tight">Académie des Chats Ninjas</h1>
-        <p class="text-xs text-purple-300">Imparfait vs Passé simple</p>
-      </div>
-    </div>
-
-    <!-- Statistiques en jeu -->
-    <div id="hud-stats" class="hidden flex items-center gap-3 sm:gap-5 text-sm font-bold">
-      <div class="flex items-center gap-1 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700" title="Vies restantes">
-        <span id="hud-lives">❤️❤️❤️</span>
-      </div>
-      <div class="flex items-center gap-1.5 bg-slate-800 px-3 py-1.5 rounded-xl border border-amber-500/40 text-amber-300">
-        <span>⭐</span>
-        <span id="hud-score">0</span>
-      </div>
-      <div id="hud-combo-box" class="hidden sm:flex items-center gap-1 bg-purple-900/70 px-3 py-1.5 rounded-xl border border-purple-400/40 text-purple-200">
-        <span>🔥 x</span><span id="hud-combo">1</span>
-      </div>
-    </div>
-
-    <!-- Boutons utilitaires -->
-    <div class="flex items-center gap-2">
-      <button onclick="openGrimoire()" class="btn-arcade bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-xl flex items-center gap-1.5">
-        <span>📜</span>
-        <span>Grimoire</span>
-      </button>
-      <button id="btn-sound" onclick="toggleSound()" class="btn-arcade bg-slate-700 hover:bg-slate-600 text-white p-2 rounded-xl text-base" title="Activer/Couper le son">
-        🔊
-      </button>
-      <button id="btn-home" onclick="goHome()" class="hidden btn-arcade bg-slate-700 hover:bg-slate-600 text-white p-2 rounded-xl text-base" title="Menu principal">
-        🏠
-      </button>
-    </div>
-  </header>
-
-  <!-- CONTENEUR PRINCIPAL -->
-  <main class="w-full max-w-4xl my-auto py-4 flex-1 flex flex-col justify-center">
-
-    <!-- ==================== ÉCRAN D'ACCUEIL ==================== -->
-    <section id="screen-home" class="bg-slate-900/75 border border-purple-500/30 rounded-3xl p-5 sm:p-8 shadow-2xl text-center space-y-6">
-      <div class="flex justify-center">
-        <!-- Mascotte Chat Ninja SVG -->
-        <div id="home-cat" class="cat-idle w-32 h-32 sm:w-36 sm:h-36 relative">
-          <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-xl">
-            <!-- Queue -->
-            <path d="M 105 105 Q 135 90 125 65 Q 120 55 112 65 Q 118 85 98 95" fill="#fb923c" stroke="#1e1b4b" stroke-width="3"/>
-            <!-- Corps -->
-            <ellipse cx="70" cy="102" rx="34" ry="26" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
-            <!-- Ceinture ninja dorée -->
-            <path d="M 40 96 Q 70 104 100 96 L 98 105 Q 70 113 42 105 Z" fill="#fbbf24"/>
-            <circle cx="70" cy="104" r="6" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
-            <!-- Oreilles -->
-            <polygon points="34,48 26,14 56,34" fill="#fb923c" stroke="#1e1b4b" stroke-width="3" stroke-linejoin="round"/>
-            <polygon points="37,43 32,22 50,35" fill="#fda4af"/>
-            <polygon points="106,48 114,14 84,34" fill="#fb923c" stroke="#1e1b4b" stroke-width="3" stroke-linejoin="round"/>
-            <polygon points="103,43 108,22 90,35" fill="#fda4af"/>
-            <!-- Tête -->
-            <ellipse cx="70" cy="58" rx="42" ry="34" fill="#fb923c" stroke="#1e1b4b" stroke-width="3"/>
-            <!-- Bandeau Ninja -->
-            <path d="M 29 46 Q 70 54 111 46 L 112 56 Q 70 64 28 56 Z" fill="#e11d48" stroke="#1e1b4b" stroke-width="2.5"/>
-            <rect x="61" y="47" width="18" height="11" rx="2" fill="#cbd5e1" stroke="#1e1b4b" stroke-width="2"/>
-            <!-- Rubans bandeau -->
-            <path d="M 111 50 Q 130 42 135 55 Q 122 54 111 54" fill="#e11d48" stroke="#1e1b4b" stroke-width="2"/>
-            <!-- Yeux -->
-            <circle cx="52" cy="66" r="6.5" fill="#1e1b4b"/>
-            <circle cx="50" cy="64" r="2.2" fill="#ffffff"/>
-            <circle cx="88" cy="66" r="6.5" fill="#1e1b4b"/>
-            <circle cx="86" cy="64" r="2.2" fill="#ffffff"/>
-            <!-- Museau et moustaches -->
-            <polygon points="66,73 74,73 70,78" fill="#f43f5e"/>
-            <path d="M 62 81 Q 66 85 70 81 Q 74 85 78 81" fill="none" stroke="#1e1b4b" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="22" y1="68" x2="40" y2="71" stroke="#1e1b4b" stroke-width="2" stroke-linecap="round"/>
-            <line x1="20" y1="77" x2="39" y2="76" stroke="#1e1b4b" stroke-width="2" stroke-linecap="round"/>
-            <line x1="118" y1="68" x2="100" y2="71" stroke="#1e1b4b" stroke-width="2" stroke-linecap="round"/>
-            <line x1="120" y1="77" x2="101" y2="76" stroke="#1e1b4b" stroke-width="2" stroke-linecap="round"/>
-            <!-- Pattes avant -->
-            <ellipse cx="48" cy="116" rx="11" ry="8" fill="#fed7aa" stroke="#1e1b4b" stroke-width="2.5"/>
-            <ellipse cx="92" cy="116" rx="11" ry="8" fill="#fed7aa" stroke="#1e1b4b" stroke-width="2.5"/>
-          </svg>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>L'Académie des Chats Ninjas : Imparfait vs Passé simple</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="flex flex-col items-center justify-between p-3 sm:p-5">
+    <!-- BARRE SUPÉRIEURE (HUD) -->
+    <header
+      class="w-full max-w-4xl bg-slate-900/80 backdrop-blur-md border border-purple-500/30 rounded-2xl p-3 sm:px-5 flex flex-wrap items-center justify-between gap-2 shadow-xl z-20"
+    >
+      <div
+        class="flex items-center gap-2.5 cursor-pointer"
+        onclick="goHome()"
+        title="Retour à l'accueil"
+      >
+        <div
+          class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-md"
+        >
+          🐱
+        </div>
+        <div>
+          <h1
+            class="text-base sm:text-lg font-bold text-amber-300 leading-tight"
+          >
+            Académie des Chats Ninjas
+          </h1>
+          <p class="text-xs text-purple-300">Imparfait vs Passé simple</p>
         </div>
       </div>
 
-      <div class="space-y-2 max-w-xl mx-auto">
-        <span class="inline-block bg-purple-500/20 border border-purple-400/40 text-purple-200 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
-          Dojo de Grammaire Interactive
-        </span>
-        <h2 class="text-2xl sm:text-4xl font-bold text-white">
-          Maîtrise l’<span class="text-sky-400">Imparfait</span> et le <span class="text-rose-400">Passé simple</span> !
-        </h2>
-        <p class="text-slate-300 text-sm sm:text-base">
-          Entraîne ton chat ninja à travers 3 épreuves sportives pour distinguer l’arrière-plan des actions principales, et débloque les ceintures du Dojo !
-        </p>
-      </div>
-
-      <!-- Badges débloqués -->
-      <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3 sm:p-4 max-w-2xl mx-auto">
-        <p class="text-xs uppercase tracking-wider text-slate-400 font-bold mb-2.5">Tes Trophées du Dojo</p>
-        <div class="grid grid-cols-3 gap-2 sm:gap-4" id="badges-container">
-          <!-- Généré par JS -->
+      <!-- Statistiques en jeu -->
+      <div
+        id="hud-stats"
+        class="hidden flex items-center gap-3 sm:gap-5 text-sm font-bold"
+      >
+        <div
+          class="flex items-center gap-1 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700"
+          title="Vies restantes"
+        >
+          <span id="hud-lives">❤️❤️❤️</span>
+        </div>
+        <div
+          class="flex items-center gap-1.5 bg-slate-800 px-3 py-1.5 rounded-xl border border-amber-500/40 text-amber-300"
+        >
+          <span>⭐</span>
+          <span id="hud-score">0</span>
+        </div>
+        <div
+          id="hud-combo-box"
+          class="hidden sm:flex items-center gap-1 bg-purple-900/70 px-3 py-1.5 rounded-xl border border-purple-400/40 text-purple-200"
+        >
+          <span>🔥 x</span><span id="hud-combo">1</span>
         </div>
       </div>
 
-      <!-- Sélection des 3 Niveaux -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
-        <!-- Niveau 1 -->
-        <div class="bg-gradient-to-b from-slate-800 to-slate-800/60 border-2 border-sky-500/40 hover:border-sky-400 rounded-2xl p-4 flex flex-col justify-between transition">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="bg-sky-500/20 text-sky-300 text-xs font-extrabold px-2.5 py-1 rounded-lg">ÉPREUVE 1</span>
-              <span class="text-2xl">🥋</span>
+      <!-- Boutons utilitaires -->
+      <div class="flex items-center gap-2">
+        <button
+          onclick="openGrimoire()"
+          class="btn-arcade bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-xl flex items-center gap-1.5"
+        >
+          <span>📜</span>
+          <span>Grimoire</span>
+        </button>
+        <button
+          id="btn-sound"
+          onclick="toggleSound()"
+          class="btn-arcade bg-slate-700 hover:bg-slate-600 text-white p-2 rounded-xl text-base"
+          title="Activer/Couper le son"
+        >
+          🔊
+        </button>
+        <button
+          id="btn-home"
+          onclick="goHome()"
+          class="hidden btn-arcade bg-slate-700 hover:bg-slate-600 text-white p-2 rounded-xl text-base"
+          title="Menu principal"
+        >
+          🏠
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENEUR PRINCIPAL -->
+    <main
+      class="w-full max-w-4xl my-auto py-4 flex-1 flex flex-col justify-center"
+    >
+      <!-- ==================== ÉCRAN D'ACCUEIL ==================== -->
+      <section
+        id="screen-home"
+        class="bg-slate-900/75 border border-purple-500/30 rounded-3xl p-5 sm:p-8 shadow-2xl text-center space-y-6"
+      >
+        <div class="flex justify-center">
+          <!-- Mascotte Chat Ninja SVG -->
+          <div
+            id="home-cat"
+            class="cat-idle w-32 h-32 sm:w-36 sm:h-36 relative"
+          >
+            <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-xl">
+              <!-- Queue -->
+              <path
+                d="M 105 105 Q 135 90 125 65 Q 120 55 112 65 Q 118 85 98 95"
+                fill="#fb923c"
+                stroke="#1e1b4b"
+                stroke-width="3"
+              />
+              <!-- Corps -->
+              <ellipse
+                cx="70"
+                cy="102"
+                rx="34"
+                ry="26"
+                fill="#1e293b"
+                stroke="#0f172a"
+                stroke-width="3"
+              />
+              <!-- Ceinture ninja dorée -->
+              <path
+                d="M 40 96 Q 70 104 100 96 L 98 105 Q 70 113 42 105 Z"
+                fill="#fbbf24"
+              />
+              <circle
+                cx="70"
+                cy="104"
+                r="6"
+                fill="#f59e0b"
+                stroke="#78350f"
+                stroke-width="2"
+              />
+              <!-- Oreilles -->
+              <polygon
+                points="34,48 26,14 56,34"
+                fill="#fb923c"
+                stroke="#1e1b4b"
+                stroke-width="3"
+                stroke-linejoin="round"
+              />
+              <polygon points="37,43 32,22 50,35" fill="#fda4af" />
+              <polygon
+                points="106,48 114,14 84,34"
+                fill="#fb923c"
+                stroke="#1e1b4b"
+                stroke-width="3"
+                stroke-linejoin="round"
+              />
+              <polygon points="103,43 108,22 90,35" fill="#fda4af" />
+              <!-- Tête -->
+              <ellipse
+                cx="70"
+                cy="58"
+                rx="42"
+                ry="34"
+                fill="#fb923c"
+                stroke="#1e1b4b"
+                stroke-width="3"
+              />
+              <!-- Bandeau Ninja -->
+              <path
+                d="M 29 46 Q 70 54 111 46 L 112 56 Q 70 64 28 56 Z"
+                fill="#e11d48"
+                stroke="#1e1b4b"
+                stroke-width="2.5"
+              />
+              <rect
+                x="61"
+                y="47"
+                width="18"
+                height="11"
+                rx="2"
+                fill="#cbd5e1"
+                stroke="#1e1b4b"
+                stroke-width="2"
+              />
+              <!-- Rubans bandeau -->
+              <path
+                d="M 111 50 Q 130 42 135 55 Q 122 54 111 54"
+                fill="#e11d48"
+                stroke="#1e1b4b"
+                stroke-width="2"
+              />
+              <!-- Yeux -->
+              <circle cx="52" cy="66" r="6.5" fill="#1e1b4b" />
+              <circle cx="50" cy="64" r="2.2" fill="#ffffff" />
+              <circle cx="88" cy="66" r="6.5" fill="#1e1b4b" />
+              <circle cx="86" cy="64" r="2.2" fill="#ffffff" />
+              <!-- Museau et moustaches -->
+              <polygon points="66,73 74,73 70,78" fill="#f43f5e" />
+              <path
+                d="M 62 81 Q 66 85 70 81 Q 74 85 78 81"
+                fill="none"
+                stroke="#1e1b4b"
+                stroke-width="2.5"
+                stroke-linecap="round"
+              />
+              <line
+                x1="22"
+                y1="68"
+                x2="40"
+                y2="71"
+                stroke="#1e1b4b"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <line
+                x1="20"
+                y1="77"
+                x2="39"
+                y2="76"
+                stroke="#1e1b4b"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <line
+                x1="118"
+                y1="68"
+                x2="100"
+                y2="71"
+                stroke="#1e1b4b"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <line
+                x1="120"
+                y1="77"
+                x2="101"
+                y2="76"
+                stroke="#1e1b4b"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+              <!-- Pattes avant -->
+              <ellipse
+                cx="48"
+                cy="116"
+                rx="11"
+                ry="8"
+                fill="#fed7aa"
+                stroke="#1e1b4b"
+                stroke-width="2.5"
+              />
+              <ellipse
+                cx="92"
+                cy="116"
+                rx="11"
+                ry="8"
+                fill="#fed7aa"
+                stroke="#1e1b4b"
+                stroke-width="2.5"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <div class="space-y-2 max-w-xl mx-auto">
+          <span
+            class="inline-block bg-purple-500/20 border border-purple-400/40 text-purple-200 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full"
+          >
+            Dojo de Grammaire Interactive
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-bold text-white">
+            Maîtrise l’<span class="text-sky-400">Imparfait</span> et le
+            <span class="text-rose-400">Passé simple</span> !
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base">
+            Entraîne ton chat ninja à travers 3 épreuves sportives pour
+            distinguer l’arrière-plan des actions principales, et débloque les
+            ceintures du Dojo !
+          </p>
+        </div>
+
+        <!-- Badges débloqués -->
+        <div
+          class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3 sm:p-4 max-w-2xl mx-auto"
+        >
+          <p
+            class="text-xs uppercase tracking-wider text-slate-400 font-bold mb-2.5"
+          >
+            Tes Trophées du Dojo
+          </p>
+          <div class="grid grid-cols-3 gap-2 sm:gap-4" id="badges-container">
+            <!-- Généré par JS -->
+          </div>
+        </div>
+
+        <!-- Sélection des 3 Niveaux -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+          <!-- Niveau 1 -->
+          <div
+            class="bg-gradient-to-b from-slate-800 to-slate-800/60 border-2 border-sky-500/40 hover:border-sky-400 rounded-2xl p-4 flex flex-col justify-between transition"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span
+                  class="bg-sky-500/20 text-sky-300 text-xs font-extrabold px-2.5 py-1 rounded-lg"
+                  >ÉPREUVE 1</span
+                >
+                <span class="text-2xl">🥋</span>
+              </div>
+              <h3 class="text-lg font-bold text-white mb-1">
+                L'Arène des Valeurs
+              </h3>
+              <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                Observe le chat s’entraîner ! Choisis le bon temps puis
+                identifie sa <strong>valeur précise</strong> (décor, habitude,
+                action unique, successive...) pour lancer une attaque spéciale.
+              </p>
             </div>
-            <h3 class="text-lg font-bold text-white mb-1">L'Arène des Valeurs</h3>
-            <p class="text-xs text-slate-300 leading-relaxed mb-4">
-              Observe le chat s’entraîner ! Choisis le bon temps puis identifie sa <strong>valeur précise</strong> (décor, habitude, action unique, successive...) pour lancer une attaque spéciale.
+            <button
+              onclick="startLevel(1)"
+              class="btn-arcade btn-imp w-full py-2.5 rounded-xl font-bold text-white text-sm"
+            >
+              Jouer l'Épreuve 1 ▶
+            </button>
+          </div>
+
+          <!-- Niveau 2 -->
+          <div
+            class="bg-gradient-to-b from-slate-800 to-slate-800/60 border-2 border-amber-500/40 hover:border-amber-400 rounded-2xl p-4 flex flex-col justify-between transition"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span
+                  class="bg-amber-500/20 text-amber-300 text-xs font-extrabold px-2.5 py-1 rounded-lg"
+                  >ÉPREUVE 2</span
+                >
+                <span class="text-2xl">🏃‍♂️💨</span>
+              </div>
+              <h3 class="text-lg font-bold text-white mb-1">
+                Le Parcours d'Obstacles
+              </h3>
+              <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                Jeu d’action et de réflexes ! Choisis la bonne conjugaison avant
+                que le chat ne percute l’obstacle pour qu’il effectue un saut
+                acrobatique.
+              </p>
+            </div>
+            <button
+              onclick="startLevel(2)"
+              class="btn-arcade btn-gold w-full py-2.5 rounded-xl font-bold text-sm"
+            >
+              Jouer l'Épreuve 2 ▶
+            </button>
+          </div>
+
+          <!-- Niveau 3 -->
+          <div
+            class="bg-gradient-to-b from-slate-800 to-slate-800/60 border-2 border-rose-500/40 hover:border-rose-400 rounded-2xl p-4 flex flex-col justify-between transition"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span
+                  class="bg-rose-500/20 text-rose-300 text-xs font-extrabold px-2.5 py-1 rounded-lg"
+                  >ÉPREUVE 3</span
+                >
+                <span class="text-2xl">🐉</span>
+              </div>
+              <h3 class="text-lg font-bold text-white mb-1">
+                Duel du Grand Maître
+              </h3>
+              <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                Affronte le Grand Maître Félin en complétant un récit
+                d’entraînement épique ! Repère les indices (<em
+                  >soudain, pendant, depuis, puis...</em
+                >).
+              </p>
+            </div>
+            <button
+              onclick="startLevel(3)"
+              class="btn-arcade btn-ps w-full py-2.5 rounded-xl font-bold text-white text-sm"
+            >
+              Défier le Maître ▶
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== NIVEAU 1 : L'ARÈNE DES VALEURS ==================== -->
+      <section
+        id="screen-level1"
+        class="hidden bg-slate-900/80 border border-purple-500/30 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5"
+      >
+        <div
+          class="flex items-center justify-between border-b border-slate-800 pb-3"
+        >
+          <div>
+            <span
+              class="text-xs font-bold text-sky-400 uppercase tracking-wider"
+              >Épreuve 1 • L'Arène des Valeurs</span
+            >
+            <h2 class="text-lg sm:text-xl font-bold text-white">
+              Analyse l'entraînement du chat
+            </h2>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-400">Question</span>
+            <p class="font-arcade font-bold text-lg text-amber-300">
+              <span id="l1-progress">1</span> / 8
             </p>
           </div>
-          <button onclick="startLevel(1)" class="btn-arcade btn-imp w-full py-2.5 rounded-xl font-bold text-white text-sm">
-            Jouer l'Épreuve 1 ▶
+        </div>
+
+        <!-- Scène visuelle du Dojo -->
+        <div
+          class="relative bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-900 border border-purple-500/30 rounded-2xl h-44 sm:h-52 overflow-hidden flex items-end justify-center pb-4"
+        >
+          <!-- Décor lanternes & fenêtre japonaise -->
+          <div class="absolute top-3 left-6 text-2xl opacity-75">🏮</div>
+          <div class="absolute top-3 right-6 text-2xl opacity-75">🏮</div>
+          <div
+            class="absolute top-4 left-1/2 -translate-x-1/2 w-28 h-24 rounded-t-full bg-amber-200/10 border border-amber-200/20 flex items-center justify-center"
+          >
+            <span id="l1-scene-prop" class="text-4xl">🌸</span>
+          </div>
+
+          <!-- Tatami -->
+          <div
+            class="absolute bottom-0 inset-x-0 h-8 bg-emerald-900/60 border-t-2 border-emerald-500/40"
+          ></div>
+
+          <!-- Chat animé -->
+          <div
+            id="l1-cat-actor"
+            class="relative z-10 cat-idle transition-all duration-300 flex flex-col items-center"
+          >
+            <div id="l1-action-emoji" class="text-3xl mb-1">🏋️</div>
+            <div class="text-6xl sm:text-7xl drop-shadow-lg">🐱</div>
+          </div>
+
+          <!-- Effet visuel d'attaque -->
+          <div
+            id="l1-slash"
+            class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20"
+          >
+            <span
+              class="text-6xl font-extrabold text-amber-300 drop-shadow-[0_0_15px_rgba(251,191,36,0.9)]"
+              >💥 COMBO !</span
+            >
+          </div>
+        </div>
+
+        <!-- Carte Phrase -->
+        <div
+          class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 sm:p-5 text-center space-y-2"
+        >
+          <p class="text-xs uppercase tracking-wider text-purple-300 font-bold">
+            Observe le verbe mis en évidence :
+          </p>
+          <p
+            id="l1-sentence"
+            class="text-lg sm:text-2xl font-bold text-white leading-snug"
+          ></p>
+        </div>
+
+        <!-- Étape 1 : Choix du Temps -->
+        <div
+          id="l1-step1"
+          class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"
+        >
+          <button
+            onclick="l1ChooseTense('imparfait')"
+            class="btn-arcade btn-imp p-4 rounded-2xl text-white font-bold flex flex-col items-center justify-center gap-1"
+          >
+            <span class="text-lg sm:text-xl">🟦 IMPARFAIT</span>
+            <span class="text-xs text-sky-100 font-normal"
+              >Arrière-plan, décor, habitude, inachevé... (Touche ←)</span
+            >
+          </button>
+          <button
+            onclick="l1ChooseTense('passe_simple')"
+            class="btn-arcade btn-ps p-4 rounded-2xl text-white font-bold flex flex-col items-center justify-center gap-1"
+          >
+            <span class="text-lg sm:text-xl">🟥 PASSÉ SIMPLE</span>
+            <span class="text-xs text-rose-100 font-normal"
+              >Premier plan, action principale, unique, achevée... (Touche
+              →)</span
+            >
           </button>
         </div>
 
-        <!-- Niveau 2 -->
-        <div class="bg-gradient-to-b from-slate-800 to-slate-800/60 border-2 border-amber-500/40 hover:border-amber-400 rounded-2xl p-4 flex flex-col justify-between transition">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="bg-amber-500/20 text-amber-300 text-xs font-extrabold px-2.5 py-1 rounded-lg">ÉPREUVE 2</span>
-              <span class="text-2xl">🏃‍♂️💨</span>
-            </div>
-            <h3 class="text-lg font-bold text-white mb-1">Le Parcours d'Obstacles</h3>
-            <p class="text-xs text-slate-300 leading-relaxed mb-4">
-              Jeu d’action et de réflexes ! Choisis la bonne conjugaison avant que le chat ne percute l’obstacle pour qu’il effectue un saut acrobatique.
-            </p>
+        <!-- Étape 2 : Choix de la Valeur précise -->
+        <div id="l1-step2" class="hidden space-y-3">
+          <p class="text-center text-sm font-bold text-amber-300">
+            ✨ Bien vu ! Quelle est sa valeur exacte dans cette phrase ? (+50
+            pts bonus)
+          </p>
+          <div
+            id="l1-values-grid"
+            class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+          >
+            <!-- Boutons générés dynamiquement -->
           </div>
-          <button onclick="startLevel(2)" class="btn-arcade btn-gold w-full py-2.5 rounded-xl font-bold text-sm">
-            Jouer l'Épreuve 2 ▶
+        </div>
+
+        <!-- Zone de Feedback pédagogique -->
+        <div
+          id="l1-feedback"
+          class="hidden rounded-2xl p-4 border text-sm sm:text-base flex flex-col sm:flex-row items-center justify-between gap-3"
+        >
+          <div id="l1-feedback-text"></div>
+          <button
+            onclick="l1Next()"
+            class="btn-arcade btn-gold px-5 py-2.5 rounded-xl font-bold text-sm shrink-0"
+          >
+            Suivant ➔
           </button>
         </div>
+      </section>
 
-        <!-- Niveau 3 -->
-        <div class="bg-gradient-to-b from-slate-800 to-slate-800/60 border-2 border-rose-500/40 hover:border-rose-400 rounded-2xl p-4 flex flex-col justify-between transition">
+      <!-- ==================== NIVEAU 2 : LE PARCOURS D'OBSTACLES ==================== -->
+      <section
+        id="screen-level2"
+        class="hidden bg-slate-900/80 border border-amber-500/30 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4"
+      >
+        <div
+          class="flex items-center justify-between border-b border-slate-800 pb-3"
+        >
           <div>
-            <div class="flex items-center justify-between mb-2">
-              <span class="bg-rose-500/20 text-rose-300 text-xs font-extrabold px-2.5 py-1 rounded-lg">ÉPREUVE 3</span>
-              <span class="text-2xl">🐉</span>
-            </div>
-            <h3 class="text-lg font-bold text-white mb-1">Duel du Grand Maître</h3>
-            <p class="text-xs text-slate-300 leading-relaxed mb-4">
-              Affronte le Grand Maître Félin en complétant un récit d’entraînement épique ! Repère les indices (<em>soudain, pendant, depuis, puis...</em>).
+            <span
+              class="text-xs font-bold text-amber-400 uppercase tracking-wider"
+              >Épreuve 2 • Parcours d'Obstacles</span
+            >
+            <h2 class="text-lg sm:text-xl font-bold text-white">
+              Choisis le bon temps avant l'impact !
+            </h2>
+          </div>
+          <div class="text-right">
+            <span class="text-xs text-slate-400">Obstacles</span>
+            <p class="font-arcade font-bold text-lg text-amber-300">
+              <span id="l2-progress">1</span> / 8
             </p>
           </div>
-          <button onclick="startLevel(3)" class="btn-arcade btn-ps w-full py-2.5 rounded-xl font-bold text-white text-sm">
-            Défier le Maître ▶
+        </div>
+
+        <!-- Barre de temps / distance avant l'obstacle -->
+        <div
+          class="w-full bg-slate-800 h-3 rounded-full overflow-hidden border border-slate-700"
+        >
+          <div
+            id="l2-timer-bar"
+            class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 w-full transition-none"
+          ></div>
+        </div>
+
+        <!-- Piste de course animée -->
+        <div
+          class="relative bg-gradient-to-b from-slate-900 via-purple-950/70 to-slate-900 border border-amber-500/30 rounded-2xl h-44 sm:h-48 overflow-hidden"
+        >
+          <!-- Nuages / décor défilant -->
+          <div class="absolute top-4 left-10 text-2xl opacity-40">☁️</div>
+          <div class="absolute top-6 right-16 text-2xl opacity-40">⛩️</div>
+
+          <!-- Chat coureur (à gauche) -->
+          <div
+            id="l2-runner"
+            class="absolute bottom-8 left-8 sm:left-14 z-20 cat-run transition-transform duration-300"
+          >
+            <div class="text-5xl sm:text-6xl transform -scale-x-100">🐈</div>
+          </div>
+
+          <!-- Obstacle qui arrive (de droite vers la gauche) -->
+          <div
+            id="l2-obstacle"
+            class="absolute bottom-8 right-6 z-10 flex flex-col items-center"
+          >
+            <span id="l2-obstacle-icon" class="text-5xl sm:text-6xl">🚧</span>
+          </div>
+
+          <!-- Sol défilant -->
+          <div
+            id="l2-floor"
+            class="dojo-floor absolute bottom-0 inset-x-0 h-8 border-t-2 border-amber-500/40"
+          ></div>
+        </div>
+
+        <!-- Phrase à trous -->
+        <div
+          class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 text-center space-y-1.5"
+        >
+          <p
+            id="l2-hint"
+            class="text-xs font-bold text-amber-300 uppercase tracking-wide"
+          ></p>
+          <p
+            id="l2-sentence"
+            class="text-lg sm:text-2xl font-bold text-white"
+          ></p>
+        </div>
+
+        <!-- Deux choix de conjugaison -->
+        <div
+          id="l2-choices"
+          class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4"
+        >
+          <button
+            id="l2-opt0"
+            onclick="l2Answer(0)"
+            class="btn-arcade bg-indigo-600 hover:bg-indigo-500 p-4 rounded-2xl text-white font-bold text-lg sm:text-xl"
+          ></button>
+          <button
+            id="l2-opt1"
+            onclick="l2Answer(1)"
+            class="btn-arcade bg-purple-600 hover:bg-purple-500 p-4 rounded-2xl text-white font-bold text-lg sm:text-xl"
+          ></button>
+        </div>
+
+        <!-- Feedback rapide -->
+        <div
+          id="l2-feedback"
+          class="hidden rounded-2xl p-3.5 border text-sm flex flex-col sm:flex-row items-center justify-between gap-3"
+        >
+          <div id="l2-feedback-text"></div>
+          <button
+            onclick="l2Next()"
+            class="btn-arcade btn-gold px-4 py-2 rounded-xl font-bold text-xs sm:text-sm shrink-0"
+          >
+            Continuer ➔
           </button>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ==================== NIVEAU 1 : L'ARÈNE DES VALEURS ==================== -->
-    <section id="screen-level1" class="hidden bg-slate-900/80 border border-purple-500/30 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div>
-          <span class="text-xs font-bold text-sky-400 uppercase tracking-wider">Épreuve 1 • L'Arène des Valeurs</span>
-          <h2 class="text-lg sm:text-xl font-bold text-white">Analyse l'entraînement du chat</h2>
-        </div>
-        <div class="text-right">
-          <span class="text-xs text-slate-400">Question</span>
-          <p class="font-arcade font-bold text-lg text-amber-300"><span id="l1-progress">1</span> / 8</p>
-        </div>
-      </div>
-
-      <!-- Scène visuelle du Dojo -->
-      <div class="relative bg-gradient-to-b from-indigo-950 via-purple-950 to-slate-900 border border-purple-500/30 rounded-2xl h-44 sm:h-52 overflow-hidden flex items-end justify-center pb-4">
-        <!-- Décor lanternes & fenêtre japonaise -->
-        <div class="absolute top-3 left-6 text-2xl opacity-75">🏮</div>
-        <div class="absolute top-3 right-6 text-2xl opacity-75">🏮</div>
-        <div class="absolute top-4 left-1/2 -translate-x-1/2 w-28 h-24 rounded-t-full bg-amber-200/10 border border-amber-200/20 flex items-center justify-center">
-          <span id="l1-scene-prop" class="text-4xl">🌸</span>
-        </div>
-
-        <!-- Tatami -->
-        <div class="absolute bottom-0 inset-x-0 h-8 bg-emerald-900/60 border-t-2 border-emerald-500/40"></div>
-
-        <!-- Chat animé -->
-        <div id="l1-cat-actor" class="relative z-10 cat-idle transition-all duration-300 flex flex-col items-center">
-          <div id="l1-action-emoji" class="text-3xl mb-1">🏋️</div>
-          <div class="text-6xl sm:text-7xl drop-shadow-lg">🐱</div>
-        </div>
-
-        <!-- Effet visuel d'attaque -->
-        <div id="l1-slash" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20">
-          <span class="text-6xl font-extrabold text-amber-300 drop-shadow-[0_0_15px_rgba(251,191,36,0.9)]">💥 COMBO !</span>
-        </div>
-      </div>
-
-      <!-- Carte Phrase -->
-      <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 sm:p-5 text-center space-y-2">
-        <p class="text-xs uppercase tracking-wider text-purple-300 font-bold">Observe le verbe mis en évidence :</p>
-        <p id="l1-sentence" class="text-lg sm:text-2xl font-bold text-white leading-snug"></p>
-      </div>
-
-      <!-- Étape 1 : Choix du Temps -->
-      <div id="l1-step1" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-        <button onclick="l1ChooseTense('imparfait')" class="btn-arcade btn-imp p-4 rounded-2xl text-white font-bold flex flex-col items-center justify-center gap-1">
-          <span class="text-lg sm:text-xl">🟦 IMPARFAIT</span>
-          <span class="text-xs text-sky-100 font-normal">Arrière-plan, décor, habitude, inachevé... (Touche ←)</span>
-        </button>
-        <button onclick="l1ChooseTense('passe_simple')" class="btn-arcade btn-ps p-4 rounded-2xl text-white font-bold flex flex-col items-center justify-center gap-1">
-          <span class="text-lg sm:text-xl">🟥 PASSÉ SIMPLE</span>
-          <span class="text-xs text-rose-100 font-normal">Premier plan, action principale, unique, achevée... (Touche →)</span>
-        </button>
-      </div>
-
-      <!-- Étape 2 : Choix de la Valeur précise -->
-      <div id="l1-step2" class="hidden space-y-3">
-        <p class="text-center text-sm font-bold text-amber-300">
-          ✨ Bien vu ! Quelle est sa valeur exacte dans cette phrase ? (+50 pts bonus)
-        </p>
-        <div id="l1-values-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <!-- Boutons générés dynamiquement -->
-        </div>
-      </div>
-
-      <!-- Zone de Feedback pédagogique -->
-      <div id="l1-feedback" class="hidden rounded-2xl p-4 border text-sm sm:text-base flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div id="l1-feedback-text"></div>
-        <button onclick="l1Next()" class="btn-arcade btn-gold px-5 py-2.5 rounded-xl font-bold text-sm shrink-0">
-          Suivant ➔
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== NIVEAU 2 : LE PARCOURS D'OBSTACLES ==================== -->
-    <section id="screen-level2" class="hidden bg-slate-900/80 border border-amber-500/30 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div>
-          <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">Épreuve 2 • Parcours d'Obstacles</span>
-          <h2 class="text-lg sm:text-xl font-bold text-white">Choisis le bon temps avant l'impact !</h2>
-        </div>
-        <div class="text-right">
-          <span class="text-xs text-slate-400">Obstacles</span>
-          <p class="font-arcade font-bold text-lg text-amber-300"><span id="l2-progress">1</span> / 8</p>
-        </div>
-      </div>
-
-      <!-- Barre de temps / distance avant l'obstacle -->
-      <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden border border-slate-700">
-        <div id="l2-timer-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 w-full transition-none"></div>
-      </div>
-
-      <!-- Piste de course animée -->
-      <div class="relative bg-gradient-to-b from-slate-900 via-purple-950/70 to-slate-900 border border-amber-500/30 rounded-2xl h-44 sm:h-48 overflow-hidden">
-        <!-- Nuages / décor défilant -->
-        <div class="absolute top-4 left-10 text-2xl opacity-40">☁️</div>
-        <div class="absolute top-6 right-16 text-2xl opacity-40">⛩️</div>
-
-        <!-- Chat coureur (à gauche) -->
-        <div id="l2-runner" class="absolute bottom-8 left-8 sm:left-14 z-20 cat-run transition-transform duration-300">
-          <div class="text-5xl sm:text-6xl transform -scale-x-100">🐈</div>
-        </div>
-
-        <!-- Obstacle qui arrive (de droite vers la gauche) -->
-        <div id="l2-obstacle" class="absolute bottom-8 right-6 z-10 flex flex-col items-center">
-          <span id="l2-obstacle-icon" class="text-5xl sm:text-6xl">🚧</span>
-        </div>
-
-        <!-- Sol défilant -->
-        <div id="l2-floor" class="dojo-floor absolute bottom-0 inset-x-0 h-8 border-t-2 border-amber-500/40"></div>
-      </div>
-
-      <!-- Phrase à trous -->
-      <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-4 text-center space-y-1.5">
-        <p id="l2-hint" class="text-xs font-bold text-amber-300 uppercase tracking-wide"></p>
-        <p id="l2-sentence" class="text-lg sm:text-2xl font-bold text-white"></p>
-      </div>
-
-      <!-- Deux choix de conjugaison -->
-      <div id="l2-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-        <button id="l2-opt0" onclick="l2Answer(0)" class="btn-arcade bg-indigo-600 hover:bg-indigo-500 p-4 rounded-2xl text-white font-bold text-lg sm:text-xl"></button>
-        <button id="l2-opt1" onclick="l2Answer(1)" class="btn-arcade bg-purple-600 hover:bg-purple-500 p-4 rounded-2xl text-white font-bold text-lg sm:text-xl"></button>
-      </div>
-
-      <!-- Feedback rapide -->
-      <div id="l2-feedback" class="hidden rounded-2xl p-3.5 border text-sm flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div id="l2-feedback-text"></div>
-        <button onclick="l2Next()" class="btn-arcade btn-gold px-4 py-2 rounded-xl font-bold text-xs sm:text-sm shrink-0">
-          Continuer ➔
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== NIVEAU 3 : DUEL DU GRAND MAÎTRE ==================== -->
-    <section id="screen-level3" class="hidden bg-slate-900/80 border border-rose-500/30 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div>
-          <span class="text-xs font-bold text-rose-400 uppercase tracking-wider">Épreuve 3 • Le Récit du Grand Maître</span>
-          <h2 class="text-lg sm:text-xl font-bold text-white">Complète la légende des Chats Ninjas</h2>
-        </div>
-        <div class="text-right">
-          <span class="text-xs text-slate-400">Étape</span>
-          <p class="font-arcade font-bold text-lg text-rose-400"><span id="l3-progress">1</span> / 6</p>
-        </div>
-      </div>
-
-      <!-- Barre de vie du Boss Grand Maître -->
-      <div class="bg-slate-800/90 border border-rose-500/30 rounded-2xl p-3 flex items-center gap-3">
-        <div id="l3-boss-avatar" class="text-4xl sm:text-5xl cat-meditate">🐯</div>
-        <div class="flex-1">
-          <div class="flex justify-between text-xs font-bold mb-1">
-            <span class="text-rose-300">Grand Maître Tigre-Sensei</span>
-            <span id="l3-boss-hp-text" class="text-slate-300">100%</span>
+      <!-- ==================== NIVEAU 3 : DUEL DU GRAND MAÎTRE ==================== -->
+      <section
+        id="screen-level3"
+        class="hidden bg-slate-900/80 border border-rose-500/30 rounded-3xl p-4 sm:p-6 shadow-2xl space-y-5"
+      >
+        <div
+          class="flex items-center justify-between border-b border-slate-800 pb-3"
+        >
+          <div>
+            <span
+              class="text-xs font-bold text-rose-400 uppercase tracking-wider"
+              >Épreuve 3 • Le Récit du Grand Maître</span
+            >
+            <h2 class="text-lg sm:text-xl font-bold text-white">
+              Complète la légende des Chats Ninjas
+            </h2>
           </div>
-          <div class="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
-            <div id="l3-boss-bar" class="h-full bg-gradient-to-r from-rose-600 to-amber-500 transition-all duration-500" style="width: 100%"></div>
+          <div class="text-right">
+            <span class="text-xs text-slate-400">Étape</span>
+            <p class="font-arcade font-bold text-lg text-rose-400">
+              <span id="l3-progress">1</span> / 6
+            </p>
           </div>
         </div>
-      </div>
 
-      <!-- Parchemin du Récit -->
-      <div class="bg-amber-50/95 text-slate-900 rounded-2xl p-4 sm:p-6 shadow-inner border-4 border-amber-700/40 space-y-3">
-        <div class="flex items-center justify-between text-xs font-extrabold text-amber-900 uppercase tracking-wider border-b border-amber-900/20 pb-1.5">
-          <span>📜 Parchemin de l'Épreuve Finale</span>
-          <span id="l3-clue-badge" class="bg-amber-200 px-2 py-0.5 rounded text-amber-950">Indice : ...</span>
+        <!-- Barre de vie du Boss Grand Maître -->
+        <div
+          class="bg-slate-800/90 border border-rose-500/30 rounded-2xl p-3 flex items-center gap-3"
+        >
+          <div id="l3-boss-avatar" class="text-4xl sm:text-5xl cat-meditate">
+            🐯
+          </div>
+          <div class="flex-1">
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-rose-300">Grand Maître Tigre-Sensei</span>
+              <span id="l3-boss-hp-text" class="text-slate-300">100%</span>
+            </div>
+            <div
+              class="w-full h-3.5 bg-slate-950 rounded-full overflow-hidden border border-slate-700"
+            >
+              <div
+                id="l3-boss-bar"
+                class="h-full bg-gradient-to-r from-rose-600 to-amber-500 transition-all duration-500"
+                style="width: 100%"
+              ></div>
+            </div>
+          </div>
         </div>
-        <p id="l3-story-text" class="text-base sm:text-lg leading-relaxed font-semibold"></p>
-      </div>
 
-      <!-- Choix pour le trou actif -->
-      <div id="l3-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <!-- Généré dynamiquement -->
-      </div>
-
-      <!-- Feedback pédagogique -->
-      <div id="l3-feedback" class="hidden rounded-2xl p-4 border text-sm flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div id="l3-feedback-text"></div>
-        <button onclick="l3Next()" class="btn-arcade btn-gold px-5 py-2.5 rounded-xl font-bold text-sm shrink-0">
-          Suite du récit ➔
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== ÉCRAN DE VICTOIRE / FIN DE NIVEAU ==================== -->
-    <section id="screen-end" class="hidden bg-slate-900/85 border border-amber-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-6">
-      <div id="end-emoji" class="text-6xl sm:text-7xl cat-idle">🏆</div>
-      <div class="space-y-1">
-        <h2 id="end-title" class="text-2xl sm:text-3xl font-bold text-amber-300">Épreuve Terminée !</h2>
-        <p id="end-subtitle" class="text-slate-300 text-sm sm:text-base"></p>
-      </div>
-
-      <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
-        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4">
-          <p class="text-xs text-slate-400 uppercase font-bold">Score Final</p>
-          <p id="end-score" class="text-2xl sm:text-3xl font-arcade font-bold text-amber-400">0</p>
+        <!-- Parchemin du Récit -->
+        <div
+          class="bg-amber-50/95 text-slate-900 rounded-2xl p-4 sm:p-6 shadow-inner border-4 border-amber-700/40 space-y-3"
+        >
+          <div
+            class="flex items-center justify-between text-xs font-extrabold text-amber-900 uppercase tracking-wider border-b border-amber-900/20 pb-1.5"
+          >
+            <span>📜 Parchemin de l'Épreuve Finale</span>
+            <span
+              id="l3-clue-badge"
+              class="bg-amber-200 px-2 py-0.5 rounded text-amber-950"
+              >Indice : ...</span
+            >
+          </div>
+          <p
+            id="l3-story-text"
+            class="text-base sm:text-lg leading-relaxed font-semibold"
+          ></p>
         </div>
-        <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4">
-          <p class="text-xs text-slate-400 uppercase font-bold">Précision</p>
-          <p id="end-accuracy" class="text-2xl sm:text-3xl font-arcade font-bold text-emerald-400">100%</p>
+
+        <!-- Choix pour le trou actif -->
+        <div id="l3-choices" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Généré dynamiquement -->
         </div>
-      </div>
 
-      <!-- Conseils personnalisés selon les erreurs -->
-      <div id="end-review-box" class="bg-slate-800/90 border border-purple-500/30 rounded-2xl p-4 max-w-xl mx-auto text-left space-y-2">
-        <h3 class="text-sm font-bold text-purple-300 uppercase tracking-wider">📌 Bilan du Sensei :</h3>
-        <div id="end-review-content" class="text-sm text-slate-200 space-y-1.5"></div>
-      </div>
-
-      <div class="flex flex-wrap justify-center gap-3 pt-2">
-        <button onclick="replayCurrentLevel()" class="btn-arcade bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-3 rounded-xl">
-          🔄 Rejouer l'épreuve
-        </button>
-        <button onclick="goHome()" class="btn-arcade btn-gold font-bold px-6 py-3 rounded-xl">
-          🏠 Choisir une autre épreuve
-        </button>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ==================== MODALE GRIMOIRE (MÉMO DE COURS) ==================== -->
-  <div id="modal-grimoire" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-slate-900 border-2 border-amber-400/50 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 sticky top-0 bg-slate-900 z-10">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">📜</span>
-          <h2 class="text-lg sm:text-xl font-bold text-amber-300">Grimoire : Les Valeurs des Temps du Récit</h2>
+        <!-- Feedback pédagogique -->
+        <div
+          id="l3-feedback"
+          class="hidden rounded-2xl p-4 border text-sm flex flex-col sm:flex-row items-center justify-between gap-3"
+        >
+          <div id="l3-feedback-text"></div>
+          <button
+            onclick="l3Next()"
+            class="btn-arcade btn-gold px-5 py-2.5 rounded-xl font-bold text-sm shrink-0"
+          >
+            Suite du récit ➔
+          </button>
         </div>
-        <button onclick="closeGrimoire()" class="btn-arcade bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1.5 rounded-xl text-sm">
-          Fermer ✕
-        </button>
-      </div>
+      </section>
 
-      <p class="text-xs sm:text-sm text-slate-300">
-        L’<strong>imparfait</strong> et le <strong>passé simple</strong> ont des valeurs complémentaires dans un récit au passé :
-      </p>
+      <!-- ==================== ÉCRAN DE VICTOIRE / FIN DE NIVEAU ==================== -->
+      <section
+        id="screen-end"
+        class="hidden bg-slate-900/85 border border-amber-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-6"
+      >
+        <div id="end-emoji" class="text-6xl sm:text-7xl cat-idle">🏆</div>
+        <div class="space-y-1">
+          <h2
+            id="end-title"
+            class="text-2xl sm:text-3xl font-bold text-amber-300"
+          >
+            Épreuve Terminée !
+          </h2>
+          <p id="end-subtitle" class="text-slate-300 text-sm sm:text-base"></p>
+        </div>
 
-      <!-- Tableau comparatif fidèle à la fiche de cours -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-        <!-- Colonne Imparfait -->
-        <div class="bg-sky-950/50 border border-sky-500/40 rounded-2xl p-4 space-y-3">
-          <h3 class="text-lg font-bold text-sky-400 border-b border-sky-500/30 pb-1.5 flex items-center gap-2">
-            <span>🟦 IMPARFAIT</span>
+        <div class="grid grid-cols-2 gap-4 max-w-md mx-auto">
+          <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4">
+            <p class="text-xs text-slate-400 uppercase font-bold">
+              Score Final
+            </p>
+            <p
+              id="end-score"
+              class="text-2xl sm:text-3xl font-arcade font-bold text-amber-400"
+            >
+              0
+            </p>
+          </div>
+          <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4">
+            <p class="text-xs text-slate-400 uppercase font-bold">Précision</p>
+            <p
+              id="end-accuracy"
+              class="text-2xl sm:text-3xl font-arcade font-bold text-emerald-400"
+            >
+              100%
+            </p>
+          </div>
+        </div>
+
+        <!-- Conseils personnalisés selon les erreurs -->
+        <div
+          id="end-review-box"
+          class="bg-slate-800/90 border border-purple-500/30 rounded-2xl p-4 max-w-xl mx-auto text-left space-y-2"
+        >
+          <h3
+            class="text-sm font-bold text-purple-300 uppercase tracking-wider"
+          >
+            📌 Bilan du Sensei :
           </h3>
+          <div
+            id="end-review-content"
+            class="text-sm text-slate-200 space-y-1.5"
+          ></div>
+        </div>
 
-          <div class="space-y-1">
-            <p class="font-bold text-sky-200">1. Arrière-plan (décor & actions secondaires)</p>
-            <p class="text-xs text-slate-300">Actions secondaires qui ne font pas avancer l’histoire, description du décor ou de l’atmosphère.</p>
-            <p class="text-xs italic bg-slate-900/80 p-2 rounded-lg text-sky-300">Ex : Le dojo <u>sentait</u> le bambou. Il <u>attendait</u>, angoissé.</p>
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button
+            onclick="replayCurrentLevel()"
+            class="btn-arcade bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-5 py-3 rounded-xl"
+          >
+            🔄 Rejouer l'épreuve
+          </button>
+          <button
+            onclick="goHome()"
+            class="btn-arcade btn-gold font-bold px-6 py-3 rounded-xl"
+          >
+            🏠 Choisir une autre épreuve
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== MODALE GRIMOIRE (MÉMO DE COURS) ==================== -->
+    <div
+      id="modal-grimoire"
+      class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-5"
+    >
+      <div
+        class="bg-slate-900 border-2 border-amber-400/50 rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4"
+      >
+        <div
+          class="flex items-center justify-between border-b border-slate-800 pb-3 sticky top-0 bg-slate-900 z-10"
+        >
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">📜</span>
+            <h2 class="text-lg sm:text-xl font-bold text-amber-300">
+              Grimoire : Les Valeurs des Temps du Récit
+            </h2>
+          </div>
+          <button
+            onclick="closeGrimoire()"
+            class="btn-arcade bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1.5 rounded-xl text-sm"
+          >
+            Fermer ✕
+          </button>
+        </div>
+
+        <p class="text-xs sm:text-sm text-slate-300">
+          L’<strong>imparfait</strong> et le <strong>passé simple</strong> ont
+          des valeurs complémentaires dans un récit au passé :
+        </p>
+
+        <!-- Tableau comparatif fidèle à la fiche de cours -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <!-- Colonne Imparfait -->
+          <div
+            class="bg-sky-950/50 border border-sky-500/40 rounded-2xl p-4 space-y-3"
+          >
+            <h3
+              class="text-lg font-bold text-sky-400 border-b border-sky-500/30 pb-1.5 flex items-center gap-2"
+            >
+              <span>🟦 IMPARFAIT</span>
+            </h3>
+
+            <div class="space-y-1">
+              <p class="font-bold text-sky-200">
+                1. Arrière-plan (décor & actions secondaires)
+              </p>
+              <p class="text-xs text-slate-300">
+                Actions secondaires qui ne font pas avancer l’histoire,
+                description du décor ou de l’atmosphère.
+              </p>
+              <p
+                class="text-xs italic bg-slate-900/80 p-2 rounded-lg text-sky-300"
+              >
+                Ex : Le dojo <u>sentait</u> le bambou. Il <u>attendait</u>,
+                angoissé.
+              </p>
+            </div>
+
+            <div class="space-y-1">
+              <p class="font-bold text-sky-200">2. Actions inachevées</p>
+              <p class="text-xs text-slate-300">
+                Actions qui ne sont pas terminées au moment de l’histoire
+                (indice : <em>depuis...</em>).
+              </p>
+              <p
+                class="text-xs italic bg-slate-900/80 p-2 rounded-lg text-sky-300"
+              >
+                Ex : Le chat <u>régnait</u> sur le tapis
+                <strong>depuis</strong> vingt ans. (Il règne encore)
+              </p>
+            </div>
+
+            <div class="space-y-1">
+              <p class="font-bold text-sky-200">
+                3. Actions répétées, habitudes
+              </p>
+              <p class="text-xs text-slate-300">
+                Habitudes dans le passé (indices :
+                <em>chaque matin, tous les jours...</em>).
+              </p>
+              <p
+                class="text-xs italic bg-slate-900/80 p-2 rounded-lg text-sky-300"
+              >
+                Ex : Chaque matin, Félix <u>prenait</u> son bol de lait à 7 h
+                32.
+              </p>
+            </div>
+
+            <div class="space-y-1">
+              <p class="font-bold text-sky-200">4. Actions simultanées</p>
+              <p class="text-xs text-slate-300">
+                Deux actions qui se déroulent <strong>en même temps</strong>.
+              </p>
+              <p
+                class="text-xs italic bg-slate-900/80 p-2 rounded-lg text-sky-300"
+              >
+                Ex : Minou <u>sautait</u> à la corde et <u>chantait</u> en même
+                temps.
+              </p>
+            </div>
           </div>
 
-          <div class="space-y-1">
-            <p class="font-bold text-sky-200">2. Actions inachevées</p>
-            <p class="text-xs text-slate-300">Actions qui ne sont pas terminées au moment de l’histoire (indice : <em>depuis...</em>).</p>
-            <p class="text-xs italic bg-slate-900/80 p-2 rounded-lg text-sky-300">Ex : Le chat <u>régnait</u> sur le tapis <strong>depuis</strong> vingt ans. (Il règne encore)</p>
-          </div>
+          <!-- Colonne Passé simple -->
+          <div
+            class="bg-rose-950/50 border border-rose-500/40 rounded-2xl p-4 space-y-3"
+          >
+            <h3
+              class="text-lg font-bold text-rose-400 border-b border-rose-500/30 pb-1.5 flex items-center gap-2"
+            >
+              <span>🟥 PASSÉ SIMPLE</span>
+            </h3>
 
-          <div class="space-y-1">
-            <p class="font-bold text-sky-200">3. Actions répétées, habitudes</p>
-            <p class="text-xs text-slate-300">Habitudes dans le passé (indices : <em>chaque matin, tous les jours...</em>).</p>
-            <p class="text-xs italic bg-slate-900/80 p-2 rounded-lg text-sky-300">Ex : Chaque matin, Félix <u>prenait</u> son bol de lait à 7 h 32.</p>
-          </div>
+            <div class="space-y-1">
+              <p class="font-bold text-rose-200">
+                1. Premier plan (actions principales)
+              </p>
+              <p class="text-xs text-slate-300">
+                Actions principales qui font avancer l’histoire (indice :
+                <em>Soudain...</em>).
+              </p>
+              <p
+                class="text-xs italic bg-slate-900/80 p-2 rounded-lg text-rose-300"
+              >
+                Ex : <strong>Soudain</strong>, une porte <u>claqua</u> et une
+                ombre <u>s’avança</u>.
+              </p>
+            </div>
 
-          <div class="space-y-1">
-            <p class="font-bold text-sky-200">4. Actions simultanées</p>
-            <p class="text-xs text-slate-300">Deux actions qui se déroulent <strong>en même temps</strong>.</p>
-            <p class="text-xs italic bg-slate-900/80 p-2 rounded-lg text-sky-300">Ex : Minou <u>sautait</u> à la corde et <u>chantait</u> en même temps.</p>
+            <div class="space-y-1">
+              <p class="font-bold text-rose-200">
+                2. Actions achevées (délimitées)
+              </p>
+              <p class="text-xs text-slate-300">
+                Actions terminées, délimitées dans le temps avec un début et une
+                fin (indice : <em>pendant...</em>).
+              </p>
+              <p
+                class="text-xs italic bg-slate-900/80 p-2 rounded-lg text-rose-300"
+              >
+                Ex : Il <u>régna</u> sur le dojo <strong>pendant</strong> vingt
+                ans. (Son règne est fini)
+              </p>
+            </div>
+
+            <div class="space-y-1">
+              <p class="font-bold text-rose-200">3. Actions uniques</p>
+              <p class="text-xs text-slate-300">
+                Action qui ne s’est produite qu’une seule fois (ce n’est pas une
+                habitude).
+              </p>
+              <p
+                class="text-xs italic bg-slate-900/80 p-2 rounded-lg text-rose-300"
+              >
+                Ex : Ce jour-là, il <u>prit</u> le bus de 7 h 32.
+              </p>
+            </div>
+
+            <div class="space-y-1">
+              <p class="font-bold text-rose-200">4. Actions successives</p>
+              <p class="text-xs text-slate-300">
+                Actions qui s’enchaînent l’une après l’autre (indice :
+                <em>puis, ensuite...</em>).
+              </p>
+              <p
+                class="text-xs italic bg-slate-900/80 p-2 rounded-lg text-rose-300"
+              >
+                Ex : Elle <u>déjeuna</u> et <u>prépara</u> sa séance de karaté.
+              </p>
+            </div>
           </div>
         </div>
 
-        <!-- Colonne Passé simple -->
-        <div class="bg-rose-950/50 border border-rose-500/40 rounded-2xl p-4 space-y-3">
-          <h3 class="text-lg font-bold text-rose-400 border-b border-rose-500/30 pb-1.5 flex items-center gap-2">
-            <span>🟥 PASSÉ SIMPLE</span>
-          </h3>
-
-          <div class="space-y-1">
-            <p class="font-bold text-rose-200">1. Premier plan (actions principales)</p>
-            <p class="text-xs text-slate-300">Actions principales qui font avancer l’histoire (indice : <em>Soudain...</em>).</p>
-            <p class="text-xs italic bg-slate-900/80 p-2 rounded-lg text-rose-300">Ex : <strong>Soudain</strong>, une porte <u>claqua</u> et une ombre <u>s’avança</u>.</p>
-          </div>
-
-          <div class="space-y-1">
-            <p class="font-bold text-rose-200">2. Actions achevées (délimitées)</p>
-            <p class="text-xs text-slate-300">Actions terminées, délimitées dans le temps avec un début et une fin (indice : <em>pendant...</em>).</p>
-            <p class="text-xs italic bg-slate-900/80 p-2 rounded-lg text-rose-300">Ex : Il <u>régna</u> sur le dojo <strong>pendant</strong> vingt ans. (Son règne est fini)</p>
-          </div>
-
-          <div class="space-y-1">
-            <p class="font-bold text-rose-200">3. Actions uniques</p>
-            <p class="text-xs text-slate-300">Action qui ne s’est produite qu’une seule fois (ce n’est pas une habitude).</p>
-            <p class="text-xs italic bg-slate-900/80 p-2 rounded-lg text-rose-300">Ex : Ce jour-là, il <u>prit</u> le bus de 7 h 32.</p>
-          </div>
-
-          <div class="space-y-1">
-            <p class="font-bold text-rose-200">4. Actions successives</p>
-            <p class="text-xs text-slate-300">Actions qui s’enchaînent l’une après l’autre (indice : <em>puis, ensuite...</em>).</p>
-            <p class="text-xs italic bg-slate-900/80 p-2 rounded-lg text-rose-300">Ex : Elle <u>déjeuna</u> et <u>prépara</u> sa séance de karaté.</p>
-          </div>
+        <div class="text-center pt-2">
+          <button
+            onclick="closeGrimoire()"
+            class="btn-arcade btn-gold px-6 py-2.5 rounded-xl font-bold text-sm"
+          >
+            J'ai compris, retour au combat ! 🐱
+          </button>
         </div>
-      </div>
-
-      <div class="text-center pt-2">
-        <button onclick="closeGrimoire()" class="btn-arcade btn-gold px-6 py-2.5 rounded-xl font-bold text-sm">
-          J'ai compris, retour au combat ! 🐱
-        </button>
       </div>
     </div>
-  </div>
 
-  <!-- PIED DE PAGE -->
-  <footer class="text-center text-xs text-slate-400 py-2">
-    Astuce : Utilise les flèches <kbd class="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700">←</kbd> et <kbd class="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700">→</kbd> au clavier pour jouer plus vite !
-  </footer>
-
-  <script>
-    /* ==========================================================================
-       1. SYNTHÉTISEUR AUDIO (Web Audio API - Aucun fichier externe requis)
-       ========================================================================== */
-    let soundEnabled = true;
-    let audioCtx = null;
-
-    function initAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    }
-
-    function playSound(type) {
-      if (!soundEnabled) return;
-      try {
-        initAudio();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        if (type === 'good') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(523.25, now); // Do5
-          osc.frequency.setValueAtTime(659.25, now + 0.08); // Mi5
-          osc.frequency.setValueAtTime(783.99, now + 0.16); // Sol5
-          gain.gain.setValueAtTime(0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-          osc.start(now);
-          osc.stop(now + 0.35);
-        } else if (type === 'bonus') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(587.33, now);
-          osc.frequency.setValueAtTime(880, now + 0.09);
-          osc.frequency.setValueAtTime(1174.66, now + 0.18);
-          gain.gain.setValueAtTime(0.2, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-          osc.start(now);
-          osc.stop(now + 0.45);
-        } else if (type === 'bad') {
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(220, now);
-          osc.frequency.linearRampToValueAtTime(130, now + 0.28);
-          gain.gain.setValueAtTime(0.16, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-          osc.start(now);
-          osc.stop(now + 0.3);
-        } else if (type === 'victory') {
-          const notes = [523.25, 659.25, 783.99, 1046.50];
-          notes.forEach((freq, idx) => {
-            const o = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            o.type = 'triangle';
-            o.connect(g);
-            g.connect(audioCtx.destination);
-            o.frequency.setValueAtTime(freq, now + idx * 0.11);
-            g.gain.setValueAtTime(0.18, now + idx * 0.11);
-            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.35);
-            o.start(now + idx * 0.11);
-            o.stop(now + idx * 0.11 + 0.35);
-          });
-        }
-      } catch (e) {
-        // Ignorer si l'audio est bloqué par le navigateur
-      }
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
-    }
-
-    /* ==========================================================================
-       2. BANQUES DE DONNÉES PÉDAGOGIQUES (Fidèles à la fiche de leçon)
-       ========================================================================== */
-
-    // NIVEAU 1 : Identifier le temps et la valeur exacte
-    const LEVEL1_QUESTIONS = [
-      {
-        sentence: "Chaque matin, Minou <span class='text-amber-300 underline decoration-wavy'>sautait</span> par-dessus la haie du dojo.",
-        tense: "imparfait",
-        valueId: "imp_habitude",
-        valueLabel: "Action répétée / habitude dans le passé",
-        distractors: ["Arrière-plan (description du décor)", "Action unique", "Actions successives"],
-        emoji: "🦘",
-        prop: "☀️",
-        anim: "cat-jump",
-        explanation: "« Chaque matin » indique une <strong>habitude dans le passé</strong> → Imparfait."
-      },
-      {
-        sentence: "Soudain, Félix <span class='text-amber-300 underline decoration-wavy'>bondit</span> sur le tatami et <span class='text-amber-300 underline decoration-wavy'>salua</span> le jury.",
-        tense: "passe_simple",
-        valueId: "ps_successive",
-        valueLabel: "Premier plan : actions successives",
-        distractors: ["Actions simultanées (en même temps)", "Arrière-plan (décor)", "Action inachevée"],
-        emoji: "⚡",
-        prop: "🥋",
-        anim: "cat-dash",
-        explanation: "Félix a fait une action puis l'autre au <strong>premier plan</strong> → Passé simple (actions successives)."
-      },
-      {
-        sentence: "La salle d'entraînement <span class='text-amber-300 underline decoration-wavy'>sentait</span> bon le thé vert et le bambou.",
-        tense: "imparfait",
-        valueId: "imp_decor",
-        valueLabel: "Arrière-plan : description du décor / atmosphère",
-        distractors: ["Premier plan (action principale)", "Action achevée et délimitée", "Action unique"],
-        emoji: "🍵",
-        prop: "🎋",
-        anim: "cat-meditate",
-        explanation: "On décrit l'atmosphère et le décor sans faire avancer l'action → <strong>Imparfait d'arrière-plan</strong>."
-      },
-      {
-        sentence: "Caramel <span class='text-amber-300 underline decoration-wavy'>s'entraînait</span> déjà depuis trois heures quand la cloche sonna.",
-        tense: "imparfait",
-        valueId: "imp_inachevee",
-        valueLabel: "Action inachevée au moment du récit",
-        distractors: ["Action achevée (délimitée)", "Action unique", "Premier plan (action soudaine)"],
-        emoji: "💦",
-        prop: "⏳",
-        anim: "cat-idle",
-        explanation: "L'indice « depuis trois heures » montre que l'action n'était <strong>pas terminée</strong> à ce moment-là → Imparfait."
-      },
-      {
-        sentence: "Tigrette <span class='text-amber-300 underline decoration-wavy'>régna</span> sur le tournoi des chats <strong>pendant</strong> vingt ans.",
-        tense: "passe_simple",
-        valueId: "ps_achevee",
-        valueLabel: "Action achevée (délimitée avec début et fin)",
-        distractors: ["Action inachevée (qui dure encore)", "Habitude répétée", "Description du décor"],
-        emoji: "👑",
-        prop: "🏆",
-        anim: "cat-jump",
-        explanation: "« Pendant vingt ans » délimite une durée terminée (son règne est fini) → <strong>Passé simple</strong>."
-      },
-      {
-        sentence: "Pendant que Mochi <span class='text-amber-300 underline decoration-wavy'>étirait</span> ses pattes, Biscotte <span class='text-amber-300 underline decoration-wavy'>jonglait</span> avec des pelotes.",
-        tense: "imparfait",
-        valueId: "imp_simultanee",
-        valueLabel: "Actions simultanées (en même temps)",
-        distractors: ["Actions successives (l'une puis l'autre)", "Actions uniques", "Premier plan"],
-        emoji: "🧶",
-        prop: "🎶",
-        anim: "cat-idle",
-        explanation: "Les deux chats agissent <strong>en même temps</strong> (« Pendant que ») → Imparfait (actions simultanées)."
-      },
-      {
-        sentence: "Ce jour-là, Plume <span class='text-amber-300 underline decoration-wavy'>prit</span> le bus de 7 h 32 pour aller à la finale.",
-        tense: "passe_simple",
-        valueId: "ps_unique",
-        valueLabel: "Action unique (ce n'est pas une habitude)",
-        distractors: ["Action répétée / habitude", "Action inachevée", "Arrière-plan (atmosphère)"],
-        emoji: "🚌",
-        prop: "🎫",
-        anim: "cat-dash",
-        explanation: "« Ce jour-là » précise qu'il ne l'a pris qu'<strong>une seule fois</strong> → Passé simple (action unique)."
-      },
-      {
-        sentence: "Tout à coup, une souris mécanique <span class='text-amber-300 underline decoration-wavy'>jaillit</span> du placard !",
-        tense: "passe_simple",
-        valueId: "ps_premier_plan",
-        valueLabel: "Premier plan : action principale qui fait avancer l'histoire",
-        distractors: ["Arrière-plan (action secondaire)", "Action répétée", "Actions simultanées"],
-        emoji: "🐭",
-        prop: "❗",
-        anim: "cat-jump",
-        explanation: "« Tout à coup » introduit un événement brusque qui fait avancer l'histoire → <strong>Passé simple</strong>."
-      }
-    ];
-
-    // NIVEAU 2 : Course d'obstacles (Choisir la conjugaison avant l'impact)
-    const LEVEL2_QUESTIONS = [
-      {
-        hint: "Indice : Habitude dans le passé",
-        sentence: "Tous les soirs, les chatons _________ des pompes sur le tapis.",
-        options: ["faisaient", "firent"],
-        correct: 0,
-        icon: "🧱",
-        explanation: "« Tous les soirs » = habitude dans le passé → Imparfait (<strong>faisaient</strong>)."
-      },
-      {
-        hint: "Indice : Action soudaine au premier plan",
-        sentence: "Soudain, le coach chat _________ la fin de l'échauffement.",
-        options: ["sifflait", "siffla"],
-        correct: 1,
-        icon: "🔥",
-        explanation: "« Soudain » = action principale au premier plan → Passé simple (<strong>siffla</strong>)."
-      },
-      {
-        hint: "Indice : Description du décor",
-        sentence: "Le ciel _________ rougeoyant au-dessus du temple des félins.",
-        options: ["devenait", "devint"],
-        correct: 0,
-        icon: "🪵",
-        explanation: "Description de l'arrière-plan / du décor → Imparfait (<strong>devenait</strong>)."
-      },
-      {
-        hint: "Indice : Action unique à un moment précis",
-        sentence: "Hier matin, Grizzly _________ trois croquettes géantes d'un seul coup.",
-        options: ["soulevait", "souleva"],
-        correct: 1,
-        icon: "🌵",
-        explanation: "« Hier matin » = action unique et achevée → Passé simple (<strong>souleva</strong>)."
-      },
-      {
-        hint: "Indice : Action inachevée (depuis...)",
-        sentence: "Il _________ la ceinture noire depuis l'hiver dernier.",
-        options: ["portait", "porta"],
-        correct: 0,
-        icon: "🌊",
-        explanation: "« Depuis l'hiver dernier » = action inachevée à ce moment-là → Imparfait (<strong>portait</strong>)."
-      },
-      {
-        hint: "Indice : Actions successives",
-        sentence: "Elle _________ sa gourde et _________ sur la poutre d'équilibre.",
-        options: ["posait / montait", "posa / monta"],
-        correct: 1,
-        icon: "⚡",
-        explanation: "Elle fit l'une puis l'autre (actions successives) → Passé simple (<strong>posa / monta</strong>)."
-      },
-      {
-        hint: "Indice : Action délimitée avec début et fin (pendant...)",
-        sentence: "Le champion _________ sa respiration pendant deux minutes exactes.",
-        options: ["retenait", "retint"],
-        correct: 1,
-        icon: "🪨",
-        explanation: "« Pendant deux minutes » = action achevée et délimitée → Passé simple (<strong>retint</strong>)."
-      },
-      {
-        hint: "Indice : Actions simultanées (en même temps)",
-        sentence: "Tandis qu'il _________ sur un fil, il _________ sa queue en équilibre.",
-        options: ["marchait / gardait", "marcha / garda"],
-        correct: 0,
-        icon: "🏮",
-        explanation: "Deux actions simultanées en même temps → Imparfait (<strong>marchait / gardait</strong>)."
-      }
-    ];
-
-    // NIVEAU 3 : Le Récit du Grand Maître (6 étapes progressives formant une histoire)
-    const LEVEL3_STEPS = [
-      {
-        clue: "Arrière-plan / Description du décor",
-        textBefore: "La lune brillante ",
-        textAfter: " (éclairer) le toit du grand dojo silencieux.",
-        options: [
-          { label: "éclairait (Imparfait)", correct: true },
-          { label: "éclaira (Passé simple)", correct: false }
-        ],
-        explanation: "On plante le décor de la scène nocturne → <strong>Imparfait d'arrière-plan</strong>."
-      },
-      {
-        clue: "Action inachevée (depuis...)",
-        textBefore: "La lune brillante éclairait le toit du grand dojo. Le jeune chat ninja ",
-        textAfter: " (méditer) immobile depuis une heure.",
-        options: [
-          { label: "médita (Passé simple)", correct: false },
-          { label: "méditait (Imparfait)", correct: true }
-        ],
-        explanation: "« Depuis une heure » montre que sa méditation n'était pas terminée → <strong>Imparfait (action inachevée)</strong>."
-      },
-      {
-        clue: "Premier plan / Action soudaine",
-        textBefore: "Il méditait immobile depuis une heure. Tout à coup, le Grand Maître ",
-        textAfter: " (surgir) de l'ombre avec un bâton en bambou.",
-        options: [
-          { label: "surgit (Passé simple)", correct: true },
-          { label: "surgissait (Imparfait)", correct: false }
-        ],
-        explanation: "« Tout à coup » déclenche une action principale qui fait avancer l'histoire → <strong>Passé simple</strong>."
-      },
-      {
-        clue: "Actions simultanées (en même temps)",
-        textBefore: "Tout à coup, le Grand Maître surgit de l'ombre. Pendant que le Maître ",
-        textAfter: " (observer) ses appuis, le vent (souffler) dans les feuilles.",
-        options: [
-          { label: "observa / souffla (Passé simple)", correct: false },
-          { label: "observait / soufflait (Imparfait)", correct: true }
-        ],
-        explanation: "Les deux actions se déroulent en même temps (« Pendant que ») → <strong>Imparfait (actions simultanées)</strong>."
-      },
-      {
-        clue: "Actions successives (l'une puis l'autre)",
-        textBefore: "Alors, l'apprenti chat ",
-        textAfter: " (esquiver) l'attaque, (bondir) en arrière et (atterrir) sur ses pattes.",
-        options: [
-          { label: "esquiva / bondit / atterrit (Passé simple)", correct: true },
-          { label: "esquivait / bondissait / atterrissait (Imparfait)", correct: false }
-        ],
-        explanation: "Enchaînement rapide d'actions l'une après l'autre → <strong>Passé simple (actions successives)</strong>."
-      },
-      {
-        clue: "Action achevée et délimitée (pendant...)",
-        textBefore: "Impressionné, le Grand Maître ",
-        textAfter: " (applaudir) son élève pendant cinq longues minutes avant de lui remettre la ceinture d'or !",
-        options: [
-          { label: "applaudissait (Imparfait)", correct: false },
-          { label: "applaudit (Passé simple)", correct: true }
-        ],
-        explanation: "« Pendant cinq longues minutes » délimite une action terminée → <strong>Passé simple (action achevée)</strong>."
-      }
-    ];
-
-    /* ==========================================================================
-       3. ÉTAT GLOBAL DU JEU & GESTION DES BADGES (LocalStorage)
-       ========================================================================== */
-    let currentLevel = 0;
-    let score = 0;
-    let lives = 3;
-    let combo = 1;
-    let totalAttempts = 0;
-    let correctAttempts = 0;
-    let mistakeTopics = [];
-
-    // États spécifiques par niveau
-    let l1Index = 0;
-    let l1CurrentQ = null;
-    let l1TenseSolved = false;
-
-    let l2Index = 0;
-    let l2TimerId = null;
-    let l2Answered = false;
-
-    let l3Index = 0;
-    let l3Answered = false;
-
-    const BADGES_DEF = [
-      { id: "lvl1", name: "Chaton Agile", desc: "Réussir l'Épreuve 1", icon: "🥋" },
-      { id: "lvl2", name: "Coureur Furtif", desc: "Réussir l'Épreuve 2", icon: "⚡" },
-      { id: "lvl3", name: "Maître Ninja", desc: "Vaincre le Grand Maître", icon: "👑" }
-    ];
-
-    function getUnlockedBadges() {
-      try {
-        return JSON.parse(localStorage.getItem("cat_ninja_badges") || "[]");
-      } catch {
-        return [];
-      }
-    }
-
-    function unlockBadge(badgeId) {
-      const unlocked = getUnlockedBadges();
-      if (!unlocked.includes(badgeId)) {
-        unlocked.push(badgeId);
-        try {
-          localStorage.setItem("cat_ninja_badges", JSON.stringify(unlocked));
-        } catch {}
-      }
-      renderBadges();
-    }
-
-    function renderBadges() {
-      const unlocked = getUnlockedBadges();
-      const container = document.getElementById("badges-container");
-      container.innerHTML = BADGES_DEF.map(b => {
-        const isUnlocked = unlocked.includes(b.id);
-        return `
-          <div class="rounded-xl p-2.5 border ${isUnlocked ? 'bg-amber-500/15 border-amber-400/60 text-amber-200' : 'bg-slate-900/60 border-slate-700/60 text-slate-500 opacity-60'} flex flex-col items-center text-center">
-            <span class="text-2xl mb-1">${isUnlocked ? b.icon : '🔒'}</span>
-            <span class="text-xs font-bold">${b.name}</span>
-            <span class="text-[10px]">${b.desc}</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    /* ==========================================================================
-       4. NAVIGATION & UTILITAIRES D'INTERFACE
-       ========================================================================== */
-    function hideAllScreens() {
-      ["screen-home", "screen-level1", "screen-level2", "screen-level3", "screen-end"].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
-      });
-      clearInterval(l2TimerId);
-    }
-
-    function goHome() {
-      hideAllScreens();
-      currentLevel = 0;
-      document.getElementById("hud-stats").classList.add("hidden");
-      document.getElementById("btn-home").classList.add("hidden");
-      document.getElementById("screen-home").classList.remove("hidden");
-      renderBadges();
-    }
-
-    function openGrimoire() {
-      document.getElementById("modal-grimoire").classList.remove("hidden");
-    }
-
-    function closeGrimoire() {
-      document.getElementById("modal-grimoire").classList.add("hidden");
-    }
-
-    function updateHUD() {
-      document.getElementById("hud-score").textContent = score;
-      document.getElementById("hud-combo").textContent = combo;
-      document.getElementById("hud-lives").textContent = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 3 - lives));
-    }
-
-    function addScore(points) {
-      score += points * combo;
-      combo = Math.min(5, combo + 1);
-      updateHUD();
-    }
-
-    function registerMistake(topic) {
-      combo = 1;
-      lives = Math.max(0, lives - 1);
-      if (topic && !mistakeTopics.includes(topic)) {
-        mistakeTopics.push(topic);
-      }
-      updateHUD();
-    }
-
-    function launchConfetti() {
-      const colors = ["#fbbf24", "#38bdf8", "#fb7185", "#34d399", "#a78bfa"];
-      for (let i = 0; i < 45; i++) {
-        const conf = document.createElement("div");
-        conf.className = "confetti";
-        conf.style.left = Math.random() * 100 + "vw";
-        conf.style.top = "-10px";
-        conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-        conf.style.transform = `rotate(${Math.random() * 360}deg)`;
-        document.body.appendChild(conf);
-
-        const duration = 1200 + Math.random() * 1200;
-        const endX = (Math.random() - 0.5) * 160;
-        conf.animate([
-          { transform: `translate(0, 0) rotate(0deg)`, opacity: 1 },
-          { transform: `translate(${endX}px, 100vh) rotate(720deg)`, opacity: 0 }
-        ], { duration, easing: "cubic-bezier(.25,.46,.45,.94)" }).onfinish = () => conf.remove();
-      }
-    }
-
-    function startLevel(lvl) {
-      initAudio();
-      hideAllScreens();
-      currentLevel = lvl;
-      score = 0;
-      lives = 3;
-      combo = 1;
-      totalAttempts = 0;
-      correctAttempts = 0;
-      mistakeTopics = [];
-
-      document.getElementById("hud-stats").classList.remove("hidden");
-      document.getElementById("btn-home").classList.remove("hidden");
-      updateHUD();
-
-      if (lvl === 1) {
-        l1Index = 0;
-        document.getElementById("screen-level1").classList.remove("hidden");
-        loadL1Question();
-      } else if (lvl === 2) {
-        l2Index = 0;
-        document.getElementById("screen-level2").classList.remove("hidden");
-        loadL2Question();
-      } else if (lvl === 3) {
-        l3Index = 0;
-        document.getElementById("screen-level3").classList.remove("hidden");
-        loadL3Step();
-      }
-    }
-
-    function replayCurrentLevel() {
-      if (currentLevel > 0) startLevel(currentLevel);
-    }
-
-    /* ==========================================================================
-       5. LOGIQUE DU NIVEAU 1 : L'ARÈNE DES VALEURS
-       ========================================================================== */
-    function loadL1Question() {
-      if (lives <= 0 || l1Index >= LEVEL1_QUESTIONS.length) {
-        finishLevel();
-        return;
-      }
-      l1TenseSolved = false;
-      l1CurrentQ = LEVEL1_QUESTIONS[l1Index];
-
-      document.getElementById("l1-progress").textContent = l1Index + 1;
-      document.getElementById("l1-sentence").innerHTML = l1CurrentQ.sentence;
-      document.getElementById("l1-action-emoji").textContent = l1CurrentQ.emoji;
-      document.getElementById("l1-scene-prop").textContent = l1CurrentQ.prop;
-
-      const actor = document.getElementById("l1-cat-actor");
-      actor.className = "relative z-10 flex flex-col items-center " + l1CurrentQ.anim;
-
-      document.getElementById("l1-step1").classList.remove("hidden");
-      document.getElementById("l1-step2").classList.add("hidden");
-      document.getElementById("l1-feedback").classList.add("hidden");
-    }
-
-    function l1ChooseTense(chosen) {
-      if (l1TenseSolved) return;
-      totalAttempts++;
-      const actor = document.getElementById("l1-cat-actor");
-
-      if (chosen === l1CurrentQ.tense) {
-        l1TenseSolved = true;
-        correctAttempts++;
-        addScore(100);
-        playSound("good");
-
-        // Animation spéciale du chat
-        actor.className = "relative z-10 flex flex-col items-center cat-jump";
-        document.getElementById("l1-step1").classList.add("hidden");
-        showL1Step2();
-      } else {
-        playSound("bad");
-        registerMistake(l1CurrentQ.valueLabel);
-        actor.className = "relative z-10 flex flex-col items-center cat-stumble";
-        showL1Feedback(false, `❌ Oups ! Ce n'est pas le bon temps.<br>${l1CurrentQ.explanation}`);
-        document.getElementById("l1-step1").classList.add("hidden");
-      }
-    }
-
-    function showL1Step2() {
-      const step2 = document.getElementById("l1-step2");
-      const grid = document.getElementById("l1-values-grid");
-      step2.classList.remove("hidden");
-
-      const allOptions = [l1CurrentQ.valueLabel, ...l1CurrentQ.distractors]
-        .sort(() => Math.random() - 0.5);
-
-      grid.innerHTML = allOptions.map(opt => `
-        <button onclick="l1ChooseValue('${opt.replace(/'/g, "\\'")}')" class="btn-arcade bg-slate-800 hover:bg-purple-700 border border-purple-400/40 p-3 rounded-xl text-left text-xs sm:text-sm font-bold text-white">
-          🎯 ${opt}
-        </button>
-      `).join("");
-    }
-
-    function l1ChooseValue(selectedLabel) {
-      document.getElementById("l1-step2").classList.add("hidden");
-      const isRight = selectedLabel === l1CurrentQ.valueLabel;
-
-      if (isRight) {
-        score += 50;
-        updateHUD();
-        playSound("bonus");
-        const slash = document.getElementById("l1-slash");
-        slash.classList.remove("hidden");
-        setTimeout(() => slash.classList.add("hidden"), 600);
-        showL1Feedback(true, `🌟 <strong>Coup critique (+50 pts) !</strong> ${l1CurrentQ.explanation}`);
-      } else {
-        playSound("bad");
-        if (!mistakeTopics.includes(l1CurrentQ.valueLabel)) {
-          mistakeTopics.push(l1CurrentQ.valueLabel);
-        }
-        showL1Feedback(false, `⚠️ Presque ! Tu as trouvé le temps, mais la valeur était : <strong>${l1CurrentQ.valueLabel}</strong>.<br>${l1CurrentQ.explanation}`);
-      }
-    }
-
-    function showL1Feedback(success, html) {
-      const box = document.getElementById("l1-feedback");
-      box.classList.remove("hidden", "bg-emerald-950/80", "border-emerald-500", "bg-rose-950/80", "border-rose-500");
-      if (success) {
-        box.classList.add("bg-emerald-950/80", "border-emerald-500", "text-emerald-100");
-      } else {
-        box.classList.add("bg-rose-950/80", "border-rose-500", "text-rose-100");
-      }
-      document.getElementById("l1-feedback-text").innerHTML = html;
-    }
-
-    function l1Next() {
-      l1Index++;
-      loadL1Question();
-    }
-
-    /* ==========================================================================
-       6. LOGIQUE DU NIVEAU 2 : LE PARCOURS D'OBSTACLES (Action / Réflexe)
-       ========================================================================== */
-    function loadL2Question() {
-      clearInterval(l2TimerId);
-      if (lives <= 0 || l2Index >= LEVEL2_QUESTIONS.length) {
-        finishLevel();
-        return;
-      }
-
-      l2Answered = false;
-      const q = LEVEL2_QUESTIONS[l2Index];
-
-      document.getElementById("l2-progress").textContent = l2Index + 1;
-      document.getElementById("l2-hint").textContent = q.hint;
-      document.getElementById("l2-sentence").textContent = q.sentence;
-      document.getElementById("l2-obstacle-icon").textContent = q.icon;
-      document.getElementById("l2-opt0").textContent = "← " + q.options[0];
-      document.getElementById("l2-opt1").textContent = q.options[1] + " →";
-
-      document.getElementById("l2-choices").classList.remove("hidden");
-      document.getElementById("l2-feedback").classList.add("hidden");
-
-      const runner = document.getElementById("l2-runner");
-      runner.className = "absolute bottom-8 left-8 sm:left-14 z-20 cat-run";
-      document.getElementById("l2-floor").classList.remove("dojo-floor-paused");
-
-      // Animation de rapprochement de l'obstacle (8 secondes)
-      const duration = 8500;
-      const startTime = Date.now();
-      const obstacleEl = document.getElementById("l2-obstacle");
-      const timerBar = document.getElementById("l2-timer-bar");
-
-      l2TimerId = setInterval(() => {
-        if (l2Answered) {
-          clearInterval(l2TimerId);
-          return;
-        }
-        const elapsed = Date.now() - startTime;
-        const ratio = Math.min(1, elapsed / duration);
-        timerBar.style.width = ((1 - ratio) * 100) + "%";
-        // Déplace l'obstacle de droite (85%) vers le chat (18%)
-        const posPercent = 85 - ratio * 67;
-        obstacleEl.style.left = posPercent + "%";
-        obstacleEl.style.right = "auto";
-
-        if (ratio >= 1) {
-          clearInterval(l2TimerId);
-          l2Timeout();
-        }
-      }, 30);
-    }
-
-    function l2Timeout() {
-      if (l2Answered) return;
-      l2Answered = true;
-      totalAttempts++;
-      playSound("bad");
-      const q = LEVEL2_QUESTIONS[l2Index];
-      registerMistake(q.hint);
-      document.getElementById("l2-floor").classList.add("dojo-floor-paused");
-      document.getElementById("l2-runner").className = "absolute bottom-8 left-8 sm:left-14 z-20 cat-stumble";
-      document.getElementById("l2-choices").classList.add("hidden");
-      showL2Feedback(false, `⏰ <strong>Trop tard !</strong> Le chat a trébuché sur l'obstacle.<br>${q.explanation}`);
-    }
-
-    function l2Answer(choiceIdx) {
-      if (l2Answered) return;
-      l2Answered = true;
-      clearInterval(l2TimerId);
-      totalAttempts++;
-
-      const q = LEVEL2_QUESTIONS[l2Index];
-      const runner = document.getElementById("l2-runner");
-      document.getElementById("l2-choices").classList.add("hidden");
-
-      if (choiceIdx === q.correct) {
-        correctAttempts++;
-        addScore(120);
-        playSound("good");
-        runner.className = "absolute bottom-8 left-8 sm:left-14 z-20 cat-jump";
-        showL2Feedback(true, `🎉 <strong>Saut acrobatique réussi !</strong> ${q.explanation}`);
-      } else {
-        playSound("bad");
-        registerMistake(q.hint);
-        document.getElementById("l2-floor").classList.add("dojo-floor-paused");
-        runner.className = "absolute bottom-8 left-8 sm:left-14 z-20 cat-stumble";
-        showL2Feedback(false, `💥 <strong>Aïe, obstacle percuté !</strong> ${q.explanation}`);
-      }
-    }
-
-    function showL2Feedback(success, html) {
-      const box = document.getElementById("l2-feedback");
-      box.classList.remove("hidden", "bg-emerald-950/80", "border-emerald-500", "bg-rose-950/80", "border-rose-500");
-      box.classList.add(success ? "bg-emerald-950/80" : "bg-rose-950/80", success ? "border-emerald-500" : "border-rose-500", success ? "text-emerald-100" : "text-rose-100");
-      document.getElementById("l2-feedback-text").innerHTML = html;
-    }
-
-    function l2Next() {
-      l2Index++;
-      loadL2Question();
-    }
-
-    /* ==========================================================================
-       7. LOGIQUE DU NIVEAU 3 : DUEL DU GRAND MAÎTRE
-       ========================================================================== */
-    function loadL3Step() {
-      if (lives <= 0 || l3Index >= LEVEL3_STEPS.length) {
-        finishLevel();
-        return;
-      }
-
-      l3Answered = false;
-      const step = LEVEL3_STEPS[l3Index];
-
-      document.getElementById("l3-progress").textContent = l3Index + 1;
-      document.getElementById("l3-clue-badge").textContent = "Indice : " + step.clue;
-
-      const hpPercent = Math.round(((LEVEL3_STEPS.length - l3Index) / LEVEL3_STEPS.length) * 100);
-      document.getElementById("l3-boss-bar").style.width = hpPercent + "%";
-      document.getElementById("l3-boss-hp-text").textContent = hpPercent + "%";
-
-      document.getElementById("l3-story-text").innerHTML = `
-        ${step.textBefore}
-        <span class="inline-block bg-amber-300 border-b-2 border-amber-700 px-3 py-0.5 rounded font-extrabold text-amber-950 animate-pulse">[ ? ]</span>
-        ${step.textAfter}
-      `;
-
-      const choicesEl = document.getElementById("l3-choices");
-      choicesEl.classList.remove("hidden");
-      choicesEl.innerHTML = step.options.map((opt, idx) => `
-        <button onclick="l3Answer(${idx})" class="btn-arcade ${idx === 0 ? 'btn-imp' : 'btn-ps'} p-4 rounded-2xl text-white font-bold text-sm sm:text-base">
-          ${idx === 0 ? '← ' : ''}${opt.label}${idx === 1 ? ' →' : ''}
-        </button>
-      `).join("");
-
-      document.getElementById("l3-feedback").classList.add("hidden");
-    }
-
-    function l3Answer(idx) {
-      if (l3Answered) return;
-      l3Answered = true;
-      totalAttempts++;
-
-      const step = LEVEL3_STEPS[l3Index];
-      const chosen = step.options[idx];
-      document.getElementById("l3-choices").classList.add("hidden");
-
-      // Remplace le trou par la bonne réponse
-      const rightOpt = step.options.find(o => o.correct);
-      document.getElementById("l3-story-text").innerHTML = `
-        ${step.textBefore}
-        <span class="bg-emerald-200 text-emerald-950 px-2 py-0.5 rounded font-extrabold underline">${rightOpt.label.split(" (")[0]}</span>
-        ${step.textAfter}
-      `;
-
-      const bossAvatar = document.getElementById("l3-boss-avatar");
-      if (chosen.correct) {
-        correctAttempts++;
-        addScore(150);
-        playSound("bonus");
-        bossAvatar.classList.add("animate-shake");
-        setTimeout(() => bossAvatar.classList.remove("animate-shake"), 500);
-        showL3Feedback(true, `⚔️ <strong>Coup direct au Grand Maître !</strong> ${step.explanation}`);
-      } else {
-        playSound("bad");
-        registerMistake(step.clue);
-        showL3Feedback(false, `🛡️ <strong>Le Grand Maître a paré ton coup !</strong> ${step.explanation}`);
-      }
-    }
-
-    function showL3Feedback(success, html) {
-      const box = document.getElementById("l3-feedback");
-      box.classList.remove("hidden", "bg-emerald-950/80", "border-emerald-500", "bg-rose-950/80", "border-rose-500");
-      box.classList.add(success ? "bg-emerald-950/80" : "bg-rose-950/80", success ? "border-emerald-500" : "border-rose-500", success ? "text-emerald-100" : "text-rose-100");
-      document.getElementById("l3-feedback-text").innerHTML = html;
-    }
-
-    function l3Next() {
-      l3Index++;
-      loadL3Step();
-    }
-
-    /* ==========================================================================
-       8. FIN DE NIVEAU & BILAN PÉDAGOGIQUE
-       ========================================================================== */
-    function finishLevel() {
-      hideAllScreens();
-      document.getElementById("screen-end").classList.remove("hidden");
-
-      const won = lives > 0;
-      const accuracy = totalAttempts > 0 ? Math.round((correctAttempts / totalAttempts) * 100) : 0;
-
-      document.getElementById("end-score").textContent = score;
-      document.getElementById("end-accuracy").textContent = accuracy + "%";
-
-      if (won) {
-        playSound("victory");
-        launchConfetti();
-        unlockBadge("lvl" + currentLevel);
-        document.getElementById("end-emoji").textContent = "🏆";
-        document.getElementById("end-title").textContent = "Victoire du Chat Ninja !";
-        document.getElementById("end-subtitle").textContent = "Tu as brillamment terminé cette épreuve et débloqué un trophée du Dojo !";
-      } else {
-        playSound("bad");
-        document.getElementById("end-emoji").textContent = "😿";
-        document.getElementById("end-title").textContent = "Entraînement Interrompu...";
-        document.getElementById("end-subtitle").textContent = "Tu n'as plus de cœurs, mais chaque erreur te rend plus fort !";
-      }
-
-      const reviewContent = document.getElementById("end-review-content");
-      if (mistakeTopics.length === 0) {
-        reviewContent.innerHTML = `<p class="text-emerald-300 font-bold">✨ Aucun faux pas ! Tu maîtrises parfaitement la différence entre l'arrière-plan (imparfait) et le premier plan (passé simple).</p>`;
-      } else {
-        reviewContent.innerHTML = `
-          <p class="text-amber-200">Voici les notions à relire dans le <strong>Grimoire</strong> :</p>
-          <ul class="list-disc list-inside text-slate-300 space-y-1">
-            ${mistakeTopics.map(t => `<li><strong>${t}</strong></li>`).join("")}
-          </ul>
-        `;
-      }
-    }
-
-    /* ==========================================================================
-       9. CONTRÔLES CLAVIER (Flèches Gauche / Droite / Entrée)
-       ========================================================================== */
-    document.addEventListener("keydown", (e) => {
-      if (!document.getElementById("modal-grimoire").classList.contains("hidden")) {
-        if (e.key === "Escape") closeGrimoire();
-        return;
-      }
-
-      if (currentLevel === 1) {
-        if (!document.getElementById("l1-step1").classList.contains("hidden")) {
-          if (e.key === "ArrowLeft") l1ChooseTense("imparfait");
-          if (e.key === "ArrowRight") l1ChooseTense("passe_simple");
-        } else if (!document.getElementById("l1-feedback").classList.contains("hidden") && e.key === "Enter") {
-          l1Next();
-        }
-      } else if (currentLevel === 2) {
-        if (!document.getElementById("l2-choices").classList.contains("hidden")) {
-          if (e.key === "ArrowLeft") l2Answer(0);
-          if (e.key === "ArrowRight") l2Answer(1);
-        } else if (!document.getElementById("l2-feedback").classList.contains("hidden") && e.key === "Enter") {
-          l2Next();
-        }
-      } else if (currentLevel === 3) {
-        if (!document.getElementById("l3-choices").classList.contains("hidden")) {
-          if (e.key === "ArrowLeft") l3Answer(0);
-          if (e.key === "ArrowRight") l3Answer(1);
-        } else if (!document.getElementById("l3-feedback").classList.contains("hidden") && e.key === "Enter") {
-          l3Next();
-        }
-      }
-    });
-
-    // Initialisation au chargement
-    renderBadges();
-  </script>
-</body>
+    <!-- PIED DE PAGE -->
+    <footer class="text-center text-xs text-slate-400 py-2">
+      Astuce : Utilise les flèches
+      <kbd class="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700"
+        >←</kbd
+      >
+      et
+      <kbd class="bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700"
+        >→</kbd
+      >
+      au clavier pour jouer plus vite !
+    </footer>
+    <script src="script.js"></script>
+  </body>
 </html>
